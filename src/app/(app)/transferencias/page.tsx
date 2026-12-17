@@ -24,6 +24,8 @@ async function Content() {
     by: t.byUser.name,
     reason: t.reason,
     activitiesReassigned: t.activitiesReassigned,
+    fromStage: t.fromStage?.name ?? null,
+    toStage: t.toStage?.name ?? null,
   }));
   return <TransfersView rows={rows} />;
 }

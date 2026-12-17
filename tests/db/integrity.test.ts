@@ -79,12 +79,14 @@ describe("Etapa 4 — banco de dados local", () => {
     const otherStage = await db.pipelineStage.findFirstOrThrow({ where: { pipeline: { ownerId: other.id }, type: "OPEN" } });
     await expect(
       db.$transaction(async (tx) => {
+        await tx.leadTransfer.create({ data: { leadId: lead.id, fromUserId: lead.ownerId, toUserId: other.id, byUserId: lead.ownerId } });
         await tx.lead.update({ where: { id: lead.id }, data: { ownerId: other.id, stageId: otherStage.id } });
         throw new Error("falha simulada");
       }),
     ).rejects.toThrow("falha simulada");
     const after = await db.lead.findUniqueOrThrow({ where: { id: lead.id } });
     expect(after.ownerId).toBe(lead.ownerId);
+    expect(await db.leadTransfer.count({ where: { leadId: lead.id, toUserId: other.id, byUserId: lead.ownerId } })).toBe(0);
   });
 
   it("os dados continuam salvos após fechar e reabrir a conexão", async () => {

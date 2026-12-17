@@ -60,7 +60,10 @@ function Team() {
                 {attention > 0 && <Badge tone="warning">{attention} precisam de atenção</Badge>}
                 {late === 0 && attention === 0 && <Badge tone="success">Carteira em dia</Badge>}
               </div>
-              <Link href="/funil" className="mt-auto text-sm font-semibold text-brand-text hover:underline">Ver funil →</Link>
+              <div className="mt-auto flex flex-wrap gap-4 text-sm font-semibold text-brand-text">
+                <Link href="/funil" className="hover:underline">Ver funil →</Link>
+                {mine.length > 0 && <Link href={`/leads?owner=${s.id}`} className="hover:underline">Leads / transferir carteira →</Link>}
+              </div>
             </Card>
           );
         })}

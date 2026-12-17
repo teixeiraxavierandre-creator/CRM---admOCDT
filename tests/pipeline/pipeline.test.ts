@@ -28,7 +28,10 @@ beforeAll(async () => {
   [admin, juliana, ana, bruno, camila] = await Promise.all(["marcos", "juliana", "ana", "bruno", "camila"].map(actor));
   reasonId = (await db.lossReason.findFirstOrThrow({ where: { active: true } })).id;
 });
-afterAll(() => db.$disconnect());
+afterAll(async () => {
+  await db.lead.updateMany({ where: { fullName: { startsWith: "Lead funil " } }, data: { isTestData: true } });
+  await db.$disconnect();
+});
 
 describe("mover lead entre etapas", () => {
   it("move, registra linha do tempo e auditoria com o autor", async () => {

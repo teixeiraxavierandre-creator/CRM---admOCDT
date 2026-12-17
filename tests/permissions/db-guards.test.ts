@@ -32,7 +32,7 @@ describe("travas no banco de dados", () => {
     // Lead em andamento: assim a única regra violada é a do funil do dono.
     const lead = await db.lead.findFirstOrThrow({ where: { ownerId: ana.id, status: "OPEN" } });
     await blocked(db.lead.update({ where: { id: lead.id }, data: { stageId: (await firstStage(bruno.id)).id } }), /funil do dono/);
-    await blocked(db.lead.update({ where: { id: lead.id }, data: { ownerId: bruno.id } }), /funil do dono/);
+    await blocked(db.lead.update({ where: { id: lead.id }, data: { ownerId: bruno.id } }), /funil do dono|transferência registrada/);
   });
 
   it("recusa funil para quem não é vendedor", async () => {

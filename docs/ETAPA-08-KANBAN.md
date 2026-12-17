@@ -1,6 +1,6 @@
 # Etapa 8 — Funis Kanban
 
-Status: **aguardando aprovação**
+Status: **aprovada**
 
 ## O que foi construído
 

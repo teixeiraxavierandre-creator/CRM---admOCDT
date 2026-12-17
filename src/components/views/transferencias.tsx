@@ -9,6 +9,7 @@ import { formatDateTime } from "@/lib/format";
 export type TransferRow = {
   id: string; at: string; leadId: string; leadName: string; leadDeleted: boolean;
   from: string; to: string; by: string; reason: string | null; activitiesReassigned: number;
+  fromStage: string | null; toStage: string | null;
 };
 
 /** Histórico de transferências (dados vindos do servidor, já no escopo de quem vê). */
@@ -23,12 +24,14 @@ export function TransfersView({ rows }: { rows: TransferRow[] }) {
         {rows.length === 0 ? (
           <EmptyState icon={ArrowRightLeft} title="Nenhuma transferência registrada" description="Quando um lead mudar de vendedor, o registro aparece aqui com data, horário e responsável." />
         ) : (
-          <table className="w-full min-w-[820px] text-sm">
+          <table className="w-full min-w-[1040px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs font-semibold text-muted">
                 <th className="px-5 py-3">Data e hora</th>
                 <th className="px-4 py-3">Lead</th>
                 <th className="px-4 py-3">De → Para</th>
+                <th className="px-4 py-3">Etapa</th>
+                <th className="px-4 py-3 text-right">Tarefas</th>
                 <th className="px-4 py-3">Realizada por</th>
                 <th className="px-5 py-3">Motivo</th>
               </tr>
@@ -51,6 +54,8 @@ export function TransfersView({ rows }: { rows: TransferRow[] }) {
                       <Avatar name={t.to} size={22} /> <strong>{t.to}</strong>
                     </span>
                   </td>
+                  <td className="px-4 py-3 text-muted">{t.fromStage && t.toStage ? (t.fromStage === t.toStage ? t.toStage : `${t.fromStage} → ${t.toStage}`) : "—"}</td>
+                  <td className="num px-4 py-3 text-right">{t.activitiesReassigned}</td>
                   <td className="px-4 py-3">{t.by}</td>
                   <td className="px-5 py-3 text-muted">{t.reason ?? "—"}</td>
                 </tr>

@@ -122,6 +122,8 @@ export async function listTransfers(db: Db, actor: Actor) {
       fromUser: { select: { name: true } },
       toUser: { select: { name: true } },
       byUser: { select: { name: true } },
+      fromStage: { select: { name: true } },
+      toStage: { select: { name: true } },
     },
   });
 }

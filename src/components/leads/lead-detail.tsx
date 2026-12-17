@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { Tabs } from "@/components/ui/tabs";
-import { useComingSoon, useToast } from "@/components/ui/toast";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatBRL, formatDate, formatDateTime, formatDue, formatRelative } from "@/lib/format";
 import { leadTitle, type ActivityType, type LeadDetailData, type TimelineType } from "@/lib/types";
@@ -26,17 +26,17 @@ import { addNoteAction, createActivityAction, deleteLeadAction, toggleActivityAc
 import { can } from "@/server/permissions/policy";
 import { useMoveLead } from "@/components/pipeline/use-move-lead";
 import { LeadForm } from "./lead-form";
+import { TransferDialog } from "./transfer-dialog";
 import { StageBadge } from "./stage-badge";
 
 const digits = (s: string | null) => (s ?? "").replace(/\D/g, "");
 
 export function LeadDetail({ detail }: { detail: LeadDetailData }) {
   const { role, session, ws, stagesOf, stageById } = useApp();
-  const soon = useComingSoon();
   const toast = useToast();
   const router = useRouter();
   const [tab, setTab] = useState<"historico" | "atividades" | "notas">("historico");
-  const [modal, setModal] = useState<null | "edit" | "delete" | "activity" | "reopen">(null);
+  const [modal, setModal] = useState<null | "edit" | "delete" | "activity" | "reopen" | "transfer">(null);
   const { move, pending: moving, dialog: moveDialog } = useMoveLead();
   const { lead, activities, notes, timeline, ownerName } = detail;
 
@@ -92,7 +92,7 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
             {lead.email && <a href={`mailto:${lead.email}`} aria-label="Enviar e-mail" className={buttonVariants({ variant: "secondary", size: "icon" })}><Mail /></a>}
             <Button variant="secondary" onClick={() => setModal("edit")}><Pencil /> Editar</Button>
             {can(actor, "lead.transfer") && (
-              <Button variant="secondary" onClick={() => soon("Etapa 9", "A transferência de leads")}><ArrowRightLeft /> Transferir</Button>
+              <Button variant="secondary" onClick={() => setModal("transfer")}><ArrowRightLeft /> Transferir</Button>
             )}
             {can(actor, "lead.delete") && (
               <Button variant="ghost" size="icon" aria-label="Excluir lead" className="text-danger hover:bg-danger-soft hover:text-danger" onClick={() => setModal("delete")}><Trash2 /></Button>
@@ -227,6 +227,7 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
       </div>
 
       {moveDialog}
+      <TransferDialog open={modal === "transfer"} onClose={() => setModal(null)} detail={detail} />
       <Modal open={modal === "reopen"} onClose={() => setModal(null)} title="Reabrir negociação" description="O lead volta para uma etapa em andamento do funil." size="sm">
         {modal === "reopen" && (
           <ReopenForm

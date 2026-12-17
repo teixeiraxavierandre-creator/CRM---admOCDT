@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Plus, Search, SearchX } from "lucide-react";
+import { ArrowDown, ArrowRightLeft, ArrowUp, ChevronLeft, ChevronRight, Plus, Search, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { NewLeadDialog } from "@/components/app/new-lead-dialog";
+import { can } from "@/server/permissions/policy";
+import { BulkTransferDialog } from "./transfer-dialog";
 import { useApp } from "@/components/app/role-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -27,12 +29,15 @@ const PAGE_SIZE = 10;
 export function LeadsTable() {
   const params = useSearchParams();
   const router = useRouter();
-  const { role, ws, sellers, userName } = useApp();
+  const { role, session, ws, sellers, userName } = useApp();
+  const canTransfer = can({ id: session.id, role }, "lead.transfer");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulk, setBulk] = useState(false);
 
   const [q, setQ] = useState(params.get("q") ?? "");
   const [status, setStatus] = useState<"ALL" | LeadStatus>("ALL");
   const [source, setSource] = useState("");
-  const [owner, setOwner] = useState("");
+  const [owner, setOwner] = useState(params.get("owner") ?? "");
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "lastInteractionAt", dir: -1 });
   const [page, setPage] = useState(1);
   const [newLead, setNewLead] = useState(false);
@@ -120,6 +125,13 @@ export function LeadsTable() {
             </Select>
           )}
           <span className="num ml-auto text-sm text-muted">{filtered.length} resultado{filtered.length === 1 ? "" : "s"}</span>
+          {canTransfer && selected.size > 0 && (
+            <div className="flex w-full items-center gap-3 rounded-lg bg-brand-soft px-3 py-2 text-sm">
+              <span className="num font-semibold text-brand-text">{selected.size} selecionado{selected.size === 1 ? "" : "s"}</span>
+              <Button size="sm" onClick={() => setBulk(true)}><ArrowRightLeft /> Transferir</Button>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Limpar seleção</Button>
+            </div>
+          )}
         </div>
 
         {rows.length === 0 ? (
@@ -129,6 +141,21 @@ export function LeadsTable() {
             <table className="w-full min-w-[920px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs font-semibold text-muted">
+                  {canTransfer && (
+                    <th className="w-10 pl-4">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-[var(--brand)]"
+                        aria-label="Selecionar os leads desta página"
+                        checked={rows.length > 0 && rows.every((r) => selected.has(r.id))}
+                        onChange={(e) => setSelected((cur) => {
+                          const n = new Set(cur);
+                          for (const r of rows) if (e.target.checked) n.add(r.id); else n.delete(r.id);
+                          return n;
+                        })}
+                      />
+                    </th>
+                  )}
                   {th("title", "Lead")}
                   <th className="px-4 py-3">Etapa</th>
                   <th className="px-4 py-3">Origem</th>
@@ -141,6 +168,21 @@ export function LeadsTable() {
               <tbody className="divide-y divide-border">
                 {rows.map((l) => (
                   <tr key={l.id} className="cursor-pointer hover:bg-surface-muted/60" onClick={() => router.push(`/leads/${l.id}`)}>
+                    {canTransfer && (
+                      <td className="pl-4" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-[var(--brand)]"
+                          aria-label={`Selecionar ${leadTitle(l)}`}
+                          checked={selected.has(l.id)}
+                          onChange={(e) => setSelected((cur) => {
+                            const n = new Set(cur);
+                            if (e.target.checked) n.add(l.id); else n.delete(l.id);
+                            return n;
+                          })}
+                        />
+                      </td>
+                    )}
                     <td className="px-4 py-3">
                       <Link href={`/leads/${l.id}`} className="font-semibold hover:text-brand-text" onClick={(e) => e.stopPropagation()}>
                         {leadTitle(l)}
@@ -180,6 +222,7 @@ export function LeadsTable() {
         </div>
       </Card>
       <NewLeadDialog open={newLead} onClose={() => setNewLead(false)} />
+      {canTransfer && <BulkTransferDialog open={bulk} onClose={() => setBulk(false)} leadIds={[...selected].filter((id) => base.some((l) => l.id === id))} onDone={() => setSelected(new Set())} />}
     </>
   );
 }

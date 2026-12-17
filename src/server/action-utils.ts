@@ -19,7 +19,12 @@ export async function runAction<T>(
   } catch (e) {
     if (e instanceof DomainError) return { values, ...(e.field ? { fieldErrors: { [e.field]: e.message } } : { error: e.message }) };
     if (e instanceof z.ZodError) return { values, fieldErrors: Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message])) };
-    if (e instanceof ForbiddenError || e instanceof NotFoundError) return { values, error: e.message };
+    if (e instanceof NotFoundError) {
+      // O registro saiu do alcance (ex.: lead transferido): atualiza a tela para não manter dados antigos à vista.
+      revalidatePath(opts.revalidate ?? "/", "layout");
+      return { values, error: e.message };
+    }
+    if (e instanceof ForbiddenError) return { values, error: e.message };
     const guard = dbGuardMessage(e);
     if (guard) return { values, error: `O banco recusou a operação: ${guard}.` };
     throw e;
