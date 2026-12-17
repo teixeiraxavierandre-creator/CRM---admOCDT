@@ -1,0 +1,332 @@
+// =============================================================================
+// CRM OCDT — modelo de dados
+// Banco local: SQLite (arquivo prisma/dev.db). Preparado para migrar para PostgreSQL
+// trocando o provider e o adaptador (ver docs/ETAPA-04-BANCO-DE-DADOS.md).
+//
+// Convenções:
+//   - IDs: cuid (não sequenciais, impossíveis de adivinhar pela URL).
+//   - Valores em dinheiro: inteiro em CENTAVOS (sem erro de arredondamento).
+//   - Datas: DateTime em UTC; a interface exibe no fuso America/Sao_Paulo.
+//   - Usuários nunca são apagados, apenas desativados (preserva histórico e auditoria).
+//   - Leads são excluídos de forma lógica (deletedAt), somente pelo Admin.
+//   - isTestData = true identifica registros de teste/demonstração.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  ADMIN
+  GESTOR
+  VENDEDOR
+}
+
+enum StageType {
+  OPEN // etapa em andamento (personalizável)
+  WON // "Venda concluída" (obrigatória, fixa)
+  LOST // "Perdido" (obrigatória, fixa)
+}
+
+enum LeadStatus {
+  OPEN
+  WON
+  LOST
+}
+
+enum ActivityType {
+  LIGACAO
+  WHATSAPP
+  EMAIL
+  REUNIAO
+  TAREFA
+}
+
+enum TimelineType {
+  CRIADO
+  EDITADO
+  ETAPA
+  NOTA
+  ATIVIDADE_CRIADA
+  ATIVIDADE_CONCLUIDA
+  TRANSFERENCIA
+  GANHO
+  PERDIDO
+  REABERTO
+  EXCLUIDO
+}
+
+// -----------------------------------------------------------------------------
+// Usuários e sessões
+// -----------------------------------------------------------------------------
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique // sempre salvo em minúsculas
+  passwordHash       String
+  role               Role
+  jobTitle           String?
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  lastLoginAt        DateTime?
+  deactivatedAt      DateTime?
+  isTestData         Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  // Hierarquia: vendedor → gestor responsável
+  managerId String?
+  manager   User?   @relation("UserManager", fields: [managerId], references: [id], onDelete: Restrict)
+  reports   User[]  @relation("UserManager")
+
+  sessions           Session[]
+  pipeline           Pipeline?
+  ownedLeads         Lead[]          @relation("LeadOwner")
+  createdLeads       Lead[]          @relation("LeadCreatedBy")
+  deletedLeads       Lead[]          @relation("LeadDeletedBy")
+  assignedActivities Activity[]      @relation("ActivityAssignee")
+  createdActivities  Activity[]      @relation("ActivityCreatedBy")
+  notes              Note[]
+  timelineEvents     TimelineEvent[]
+  transfersFrom      LeadTransfer[]  @relation("TransferFrom")
+  transfersTo        LeadTransfer[]  @relation("TransferTo")
+  transfersBy        LeadTransfer[]  @relation("TransferBy")
+  auditLogs          AuditLog[]
+
+  @@index([role, active])
+  @@index([managerId])
+}
+
+/// Sessão de login. O cookie guarda um token aleatório; aqui fica só o hash SHA-256 dele.
+model Session {
+  id         String   @id // hash do token
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// -----------------------------------------------------------------------------
+// Funis (um por vendedor) e listas configuráveis
+// -----------------------------------------------------------------------------
+
+model Pipeline {
+  id        String          @id @default(cuid())
+  ownerId   String          @unique // exatamente um funil por vendedor
+  owner     User            @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  name      String          @default("Meu funil")
+  stages    PipelineStage[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+model PipelineStage {
+  id         String    @id @default(cuid())
+  pipelineId String
+  pipeline   Pipeline  @relation(fields: [pipelineId], references: [id], onDelete: Restrict)
+  name       String
+  color      String
+  type       StageType @default(OPEN)
+  position   Int
+  archivedAt DateTime? // etapa removida pelo vendedor (só se estiver vazia)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  leads         Lead[]
+  transfersFrom LeadTransfer[] @relation("TransferFromStage")
+  transfersTo   LeadTransfer[] @relation("TransferToStage")
+
+  @@index([pipelineId, position])
+}
+
+model LossReason {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  position  Int      @default(0)
+  leads     Lead[]
+  createdAt DateTime @default(now())
+}
+
+model LeadSource {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  position  Int      @default(0)
+  leads     Lead[]
+  createdAt DateTime @default(now())
+}
+
+model Service {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  active    Boolean  @default(true)
+  position  Int      @default(0)
+  leads     Lead[]
+  createdAt DateTime @default(now())
+}
+
+// -----------------------------------------------------------------------------
+// Leads e tudo o que pertence a eles
+// -----------------------------------------------------------------------------
+
+model Lead {
+  id       String  @id @default(cuid())
+  fullName String
+  company  String?
+  phone    String?
+  whatsapp String?
+  email    String?
+  segment  String?
+  city     String?
+  state    String? // UF
+  notes    String?
+
+  valueCents Int        @default(0)
+  status     LeadStatus @default(OPEN)
+
+  sourceId  String?
+  source    LeadSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  serviceId String?
+  service   Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  // Dono atual. A transferência troca SOMENTE este campo (e a etapa), sem copiar o lead.
+  ownerId String
+  owner   User          @relation("LeadOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  stageId String
+  stage   PipelineStage @relation(fields: [stageId], references: [id], onDelete: Restrict)
+
+  lossReasonId String?
+  lossReason   LossReason? @relation(fields: [lossReasonId], references: [id], onDelete: Restrict)
+  lossNote     String?
+  closedAt     DateTime?
+
+  lastInteractionAt DateTime?
+
+  createdById String
+  createdBy   User     @relation("LeadCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  deletedAt   DateTime?
+  deletedById String?
+  deletedBy   User?     @relation("LeadDeletedBy", fields: [deletedById], references: [id], onDelete: Restrict)
+
+  isTestData Boolean @default(false)
+
+  activities Activity[]
+  noteItems  Note[]
+  timeline   TimelineEvent[]
+  transfers  LeadTransfer[]
+
+  @@index([ownerId, deletedAt, status])
+  @@index([stageId])
+  @@index([deletedAt, status])
+  @@index([createdAt])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  leadId      String
+  lead        Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        ActivityType
+  title       String
+  description String?
+  dueAt       DateTime
+  doneAt      DateTime?
+
+  assigneeId  String
+  assignee    User     @relation("ActivityAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  createdById String
+  createdBy   User     @relation("ActivityCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([assigneeId, doneAt, dueAt])
+  @@index([leadId, doneAt])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  body      String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([leadId, createdAt])
+}
+
+/// Linha do tempo do lead: tudo o que aconteceu com ele, em ordem. Somente inclusão.
+model TimelineEvent {
+  id        String       @id @default(cuid())
+  leadId    String
+  lead      Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type      TimelineType
+  message   String
+  data      Json? // detalhes estruturados (ex.: etapa anterior/nova, valores antes/depois)
+  actorId   String
+  actor     User         @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  createdAt DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model LeadTransfer {
+  id                   String         @id @default(cuid())
+  leadId               String
+  lead                 Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  fromUserId           String
+  fromUser             User           @relation("TransferFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  toUserId             String
+  toUser               User           @relation("TransferTo", fields: [toUserId], references: [id], onDelete: Restrict)
+  byUserId             String
+  byUser               User           @relation("TransferBy", fields: [byUserId], references: [id], onDelete: Restrict)
+  fromStageId          String?
+  fromStage            PipelineStage? @relation("TransferFromStage", fields: [fromStageId], references: [id], onDelete: SetNull)
+  toStageId            String?
+  toStage              PipelineStage? @relation("TransferToStage", fields: [toStageId], references: [id], onDelete: SetNull)
+  reason               String?
+  activitiesReassigned Int            @default(0)
+  createdAt            DateTime       @default(now())
+
+  @@index([leadId, createdAt])
+  @@index([createdAt])
+}
+
+// -----------------------------------------------------------------------------
+// Auditoria (somente inclusão; nunca editada nem apagada pela aplicação)
+// -----------------------------------------------------------------------------
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action     String // ex.: lead.created, lead.transferred, user.deactivated, auth.login_failed
+  entityType String // ex.: Lead, User, PipelineStage
+  entityId   String?
+  summary    String
+  diff       Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([action])
+}
