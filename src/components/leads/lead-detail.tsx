@@ -38,10 +38,8 @@ import {
   STAGES,
   TIMELINE,
   leadById,
-  sellersVisibleTo,
   stageById,
   userById,
-  visibleLeads,
   type ActivityType,
   type TimelineType,
 } from "@/lib/demo/data";
@@ -51,14 +49,14 @@ import { StageBadge } from "./stage-badge";
 const digits = (s: string) => s.replace(/\D/g, "");
 
 export function LeadDetail({ leadId }: { leadId: string }) {
-  const { role, user } = useDemoSession();
+  const { role, scope } = useDemoSession();
   const soon = useComingSoon();
   const [tab, setTab] = useState<"historico" | "atividades" | "notas">("historico");
   const [modal, setModal] = useState<null | "lost" | "transfer" | "delete" | "activity">(null);
 
   const lead = leadById(leadId)!;
   // Prévia do escopo de acesso: na Etapa 6 isto é verificado no servidor e responde 404.
-  const allowed = visibleLeads(role, user.id).some((l) => l.id === leadId);
+  const allowed = scope.leads.some((l) => l.id === leadId);
   if (!allowed) {
     return (
       <Card>
@@ -367,8 +365,8 @@ function LostModal({ open, onClose, onConfirm }: { open: boolean; onClose: () =>
 }
 
 function TransferModal({ open, onClose, onConfirm, currentOwner }: { open: boolean; onClose: () => void; onConfirm: () => void; currentOwner: string }) {
-  const { role, user } = useDemoSession();
-  const targets = sellersVisibleTo(role, user.id).filter((s) => s.id !== currentOwner && s.active);
+  const { scope } = useDemoSession();
+  const targets = scope.sellers.filter((s) => s.id !== currentOwner && s.active);
   return (
     <Modal
       open={open}

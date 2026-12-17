@@ -20,20 +20,20 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { ActivityIcon } from "@/components/activities/activity-icon";
-import { DEMO_TODAY, leadById, sellersVisibleTo, userById, visibleLeads } from "@/lib/demo/data";
+import { DEMO_TODAY, leadById, userById } from "@/lib/demo/data";
 import { byStage, needsAttention, openActivities, summarize, withoutContact } from "@/lib/demo/metrics";
 import { formatBRL, formatDue, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { StageChart, TeamChart } from "./charts";
 
 export function DashboardView() {
-  const { role, user } = useDemoSession();
-  const leads = visibleLeads(role, user.id);
+  const { role, user, scope } = useDemoSession();
+  const leads = scope.leads;
   const s = summarize(leads);
   const stages = byStage(leads);
   const attention = needsAttention(leads);
   const nextActs = openActivities(leads).slice(0, 6);
-  const sellers = sellersVisibleTo(role, user.id);
+  const sellers = scope.sellers;
   const team = sellers.map((u) => {
     const mine = leads.filter((l) => l.ownerId === u.id);
     const m = summarize(mine);

@@ -22,7 +22,8 @@ Contas de teste (`@teste.ocdt`, senha `TesteOCDT2026`) existem só para conferir
 - [Etapa 2 — Identidade visual](docs/ETAPA-02-IDENTIDADE-VISUAL.md) — aprovada
 - [Etapa 3 — Interface principal](docs/ETAPA-03-INTERFACE.md) — aprovada
 - [Etapa 4 — Banco de dados local](docs/ETAPA-04-BANCO-DE-DADOS.md) — aprovada
-- [Etapa 5 — Login e usuários](docs/ETAPA-05-LOGIN.md) — aguardando aprovação
+- [Etapa 5 — Login e usuários](docs/ETAPA-05-LOGIN.md) — aprovada
+- [Etapa 6 — Hierarquia e permissões](docs/ETAPA-06-PERMISSOES.md) — aguardando aprovação
 
 ## Scripts
 

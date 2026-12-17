@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs } from "@/components/ui/tabs";
-import { DEMO_TODAY, SOURCES, sellersVisibleTo, userById, visibleLeads, type LeadStatus } from "@/lib/demo/data";
+import { DEMO_TODAY, SOURCES, userById, type LeadStatus } from "@/lib/demo/data";
 import { formatBRL, formatDate, formatRelative } from "@/lib/format";
 import { StageBadge } from "./stage-badge";
 
@@ -23,8 +23,8 @@ const PAGE_SIZE = 10;
 export function LeadsTable() {
   const params = useSearchParams();
   const router = useRouter();
-  const { role, user } = useDemoSession();
-  const sellers = sellersVisibleTo(role, user.id);
+  const { role, scope } = useDemoSession();
+  const sellers = scope.sellers;
 
   const [q, setQ] = useState(params.get("q") ?? "");
   const [status, setStatus] = useState<"ALL" | LeadStatus>("ALL");
@@ -34,7 +34,7 @@ export function LeadsTable() {
   const [page, setPage] = useState(1);
   const [newLead, setNewLead] = useState(false);
 
-  const base = visibleLeads(role, user.id);
+  const base = scope.leads;
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return base

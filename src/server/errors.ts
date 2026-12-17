@@ -13,3 +13,14 @@ export class ForbiddenError extends Error {
     this.name = "ForbiddenError";
   }
 }
+
+/**
+ * Registro inexistente OU fora do escopo do usuário.
+ * Propositalmente a mesma resposta nos dois casos: não revela que o ID existe.
+ */
+export class NotFoundError extends Error {
+  constructor(message = "Registro não encontrado.") {
+    super(message);
+    this.name = "NotFoundError";
+  }
+}

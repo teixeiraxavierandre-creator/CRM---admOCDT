@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { DEMO_TODAY, sellersVisibleTo, visibleLeads } from "@/lib/demo/data";
+import { DEMO_TODAY } from "@/lib/demo/data";
 import { needsAttention, openActivities, summarize } from "@/lib/demo/metrics";
 import { dayDiff, formatBRL, formatPercent, formatRelative } from "@/lib/format";
 
@@ -20,9 +20,9 @@ export function TeamView() {
 }
 
 function Team() {
-  const { role, user } = useDemoSession();
-  const leads = visibleLeads(role, user.id);
-  const sellers = sellersVisibleTo(role, user.id);
+  const { scope } = useDemoSession();
+  const leads = scope.leads;
+  const sellers = scope.sellers;
 
   return (
     <>

@@ -5,7 +5,8 @@ import { normalizeEmail, revokeAllSessions } from "../auth/service";
 import { hashPassword, passwordProblems } from "../auth/password";
 import type { SessionUser } from "../auth/session-user";
 import { DEFAULT_STAGES } from "../defaults";
-import { DomainError, ForbiddenError } from "../errors";
+import { DomainError } from "../errors";
+import { assertCan } from "../permissions/policy";
 
 type Db = PrismaClient;
 type Req = { ip: string; userAgent: string | null };
@@ -13,7 +14,7 @@ type Req = { ip: string; userAgent: string | null };
 export const ROLE_LABEL: Record<Role, string> = { ADMIN: "Administrador", GESTOR: "Gestor", VENDEDOR: "Vendedor" };
 
 function assertAdmin(actor: SessionUser) {
-  if (actor.role !== "ADMIN") throw new ForbiddenError("Somente o administrador pode gerenciar usuários.");
+  assertCan(actor, "user.manage", "Somente o administrador pode gerenciar usuários.");
 }
 
 export const userInputSchema = z.object({

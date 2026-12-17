@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Tabs } from "@/components/ui/tabs";
 import { useComingSoon } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
-import { DEMO_TODAY, leadById, userById, visibleLeads, type ActivityType, type DemoActivity } from "@/lib/demo/data";
+import { DEMO_TODAY, leadById, userById, type ActivityType, type DemoActivity } from "@/lib/demo/data";
 import { activitiesFor } from "@/lib/demo/metrics";
 import { dayDiff, formatDateTime, formatDue } from "@/lib/format";
 
@@ -27,11 +27,11 @@ function groupOf(a: DemoActivity): Group {
 }
 
 export function ActivitiesView() {
-  const { role, user } = useDemoSession();
+  const { role, scope } = useDemoSession();
   const soon = useComingSoon();
   const [tab, setTab] = useState<Group>("hoje");
   const [type, setType] = useState<"" | ActivityType>("");
-  const all = activitiesFor(visibleLeads(role, user.id)).filter((a) => !type || a.type === type);
+  const all = activitiesFor(scope.leads).filter((a) => !type || a.type === type);
   const count = (g: Group) => all.filter((a) => groupOf(a) === g).length;
   const items = all.filter((a) => groupOf(a) === tab).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
 

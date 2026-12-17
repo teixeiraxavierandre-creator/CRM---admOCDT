@@ -6,7 +6,7 @@ import { LogOut, UserCog } from "lucide-react";
 import { BrandBars, Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
-import { NAV, navLabel } from "./nav";
+import { NAV, navAllowed, navLabel } from "./nav";
 import { ROLE_LABEL, useDemoSession, useSession } from "./role-context";
 import { logoutAction } from "@/server/auth/actions";
 
@@ -17,7 +17,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Menu principal" className="flex flex-col gap-5">
       {NAV.map((group, gi) => {
-        const items = group.items.filter((i) => i.roles.includes(role));
+        const items = group.items.filter((i) => navAllowed(i, role));
         if (!items.length) return null;
         return (
           <div key={gi} className="flex flex-col gap-0.5">

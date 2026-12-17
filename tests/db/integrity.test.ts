@@ -76,9 +76,10 @@ describe("Etapa 4 — banco de dados local", () => {
   it("transação desfaz tudo se algo falhar no meio (base da transferência segura)", async () => {
     const lead = await db.lead.findFirstOrThrow({ where: { status: "OPEN" } });
     const other = await db.user.findFirstOrThrow({ where: { role: "VENDEDOR", id: { not: lead.ownerId } } });
+    const otherStage = await db.pipelineStage.findFirstOrThrow({ where: { pipeline: { ownerId: other.id }, type: "OPEN" } });
     await expect(
       db.$transaction(async (tx) => {
-        await tx.lead.update({ where: { id: lead.id }, data: { ownerId: other.id } });
+        await tx.lead.update({ where: { id: lead.id }, data: { ownerId: other.id, stageId: otherStage.id } });
         throw new Error("falha simulada");
       }),
     ).rejects.toThrow("falha simulada");

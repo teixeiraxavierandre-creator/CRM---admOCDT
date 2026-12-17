@@ -7,14 +7,14 @@ import { useDemoSession } from "@/components/app/role-context";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
-import { SOURCES, STAGES, sellersVisibleTo, visibleLeads } from "@/lib/demo/data";
+import { SOURCES, STAGES } from "@/lib/demo/data";
 import { openActivities, summarize } from "@/lib/demo/metrics";
 import { formatBRL } from "@/lib/format";
 import { LeadCard } from "./lead-card";
 
 export function PipelineBoard() {
-  const { role, user } = useDemoSession();
-  const sellers = sellersVisibleTo(role, user.id);
+  const { role, user, scope } = useDemoSession();
+  const sellers = scope.sellers;
   const [seller, setSeller] = useState<string>("all");
   const [q, setQ] = useState("");
   const [source, setSource] = useState("");
@@ -25,13 +25,13 @@ export function PipelineBoard() {
 
   const leads = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return visibleLeads(role, user.id).filter(
+    return scope.leads.filter(
       (l) =>
         (effectiveSeller === "all" || l.ownerId === effectiveSeller) &&
         (!source || l.source === source) &&
         (!term || `${l.fullName} ${l.company} ${l.email} ${l.whatsapp}`.toLowerCase().includes(term)),
     );
-  }, [role, user.id, effectiveSeller, source, q]);
+  }, [scope.leads, effectiveSeller, source, q]);
 
   const acts = openActivities(leads);
   const stats = summarize(leads);

@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app/app-shell";
 import { requireUser } from "@/server/auth/current";
+import { listVisibleSellers } from "@/server/data/access";
+import { db } from "@/server/db";
 
 /**
  * Toda a área interna exige login. A sessão é conferida no banco em cada requisição:
@@ -17,7 +19,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 async function AuthGate({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const session = { id: user.id, name: user.name, email: user.email, role: user.role, jobTitle: user.jobTitle };
-  return <AppShell session={session}>{children}</AppShell>;
+  // Escopo calculado no servidor a partir do banco: quais vendedores esta pessoa pode ver.
+  const sellers = await listVisibleSellers(db, user, { includeInactive: true });
+  return <AppShell session={session} visibleSellerEmails={sellers.map((s) => s.email)}>{children}</AppShell>;
 }
 
 function ShellSkeleton() {

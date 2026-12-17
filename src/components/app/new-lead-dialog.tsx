@@ -5,16 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { useComingSoon } from "@/components/ui/toast";
-import { SEGMENTS, SERVICES, SOURCES, sellersVisibleTo } from "@/lib/demo/data";
+import { SEGMENTS, SERVICES, SOURCES } from "@/lib/demo/data";
 import { useDemoSession } from "./role-context";
 
 const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 
 export function NewLeadDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { role, user } = useDemoSession();
+  const { role, scope } = useDemoSession();
   const soon = useComingSoon();
   const [error, setError] = useState<string | null>(null);
-  const sellers = sellersVisibleTo(role, user.id);
+  const sellers = scope.sellers;
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
