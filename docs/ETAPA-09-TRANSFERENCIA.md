@@ -1,6 +1,6 @@
 # Etapa 9 — Transferência de leads
 
-Status: **aguardando aprovação**
+Status: **aprovada**
 
 ## Como funciona
 

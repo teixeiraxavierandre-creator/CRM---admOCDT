@@ -44,3 +44,21 @@ export function TeamChart({ data }: { data: { name: string; vendido: number; emA
     </ResponsiveContainer>
   );
 }
+
+export function TrendChart({ data }: { data: { month: string; wonValue: number; won: number }[] }) {
+  return (
+    <ResponsiveContainer width="100%" height={260}>
+      <BarChart data={data} margin={{ left: 8, right: 8, top: 4, bottom: 4 }}>
+        <CartesianGrid vertical={false} stroke="#e1e4e6" />
+        <XAxis dataKey="month" tick={axis} axisLine={false} tickLine={false} />
+        <YAxis tick={axis} axisLine={false} tickLine={false} tickFormatter={(v) => formatBRL(v, { compact: true })} width={72} />
+        <Tooltip
+          cursor={{ fill: "#eef0f1" }}
+          formatter={(v, _n, item) => [`${formatBRL(Number(v))} (${(item.payload as { won: number }).won} vendas)`, "Vendido"]}
+          contentStyle={{ borderRadius: 10, border: "1px solid #e1e4e6", fontSize: 13 }}
+        />
+        <Bar dataKey="wonValue" fill="#30b365" radius={[6, 6, 0, 0]} barSize={28} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
