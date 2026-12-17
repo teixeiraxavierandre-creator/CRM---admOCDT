@@ -16,7 +16,7 @@ Acesse http://localhost:3000.
 ## Documentação por etapa
 
 - [Etapa 1 — Planejamento](docs/ETAPA-01-PLANEJAMENTO.md)
-- [Etapa 2 — Identidade visual](docs/ETAPA-02-IDENTIDADE-VISUAL.md) — aguardando aprovação
+- [Etapa 2 — Identidade visual](docs/ETAPA-02-IDENTIDADE-VISUAL.md) — identidade oficial aplicada, aguardando aprovação
 
 ## Scripts
 

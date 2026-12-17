@@ -1,42 +1,57 @@
 # CRM OCDT — Etapa 2: Identidade visual
 
-> Status: **aguardando escolha da direção visual** e aprovação para a Etapa 3.
+> Status: **identidade oficial aplicada** — aguardando aprovação para a Etapa 3.
 
-## O que foi entregue
+## Decisão
 
-- Projeto Next.js 16 + TypeScript + Tailwind CSS 4 criado (base para todas as próximas etapas).
-- Página `/design-system` com 3 direções visuais alternáveis em tempo real:
-  - **A · Laranja Turbo** — grafite + laranja `#FF5A1F`. Energia, velocidade, chamada para ação.
-  - **B · Lima Neon** — preto esverdeado + lima `#C6F432`. Ousado, digital, alto impacto.
-  - **C · Violeta Ultra** — preto arroxeado + violeta `#6D3BFF`. Premium, tecnologia, IA.
-- Tokens de design (cores, raio, sombras) em `src/app/globals.css`.
-- Componentes reutilizáveis em `src/components/ui`: Button, Badge, Field/Input/Select/Textarea, Card, Avatar, KpiCard.
-- Símbolo provisório (funil + seta de crescimento) em `src/components/brand/logo.tsx`.
-- Capturas de tela em `docs/identidade-visual/`.
+Usar a identidade visual oficial **O Cara do Tráfego** (logo enviado em PDF vetorial). As três direções
+provisórias (Laranja, Lima, Violeta) foram descartadas.
 
-## Regras visuais definidas
+## Paleta (extraída do arquivo vetorial do logo)
 
-- **Verde = ganho, vermelho = perda.** Por isso nenhuma das direções usa verde ou vermelho como cor de marca.
-- Cor de marca com moderação: botão principal, item ativo do menu, destaques.
-- Menu lateral escuro, área de trabalho clara.
-- Fonte Plus Jakarta Sans; números com largura fixa (valores em R$ alinhados).
-- Contraste de texto no padrão de acessibilidade WCAG AA.
-- Respeita "reduzir movimento" do sistema operacional.
+| Cor | Hex | Uso no CRM |
+|---|---|---|
+| Vermelho OCDT | `#DD4C43` | Perdido / erro (texto: `#C93A31`) |
+| Verde OCDT | `#30B365` | Ganho / sucesso (texto: `#1A7D43`) |
+| Amarelo OCDT | `#EBB516` | Atenção / atraso (texto: `#8F6A00`) |
+| Azul OCDT | `#3E8CD2` | Ação e informação (botões: `#2F78BD`) |
+| Grafite OCDT | `#252928` | Menu lateral e texto principal |
+| Cinza OCDT | `#7B8288` | Textos auxiliares |
 
-## Como testar no seu computador
+As 4 barras do logo viram **significado** no CRM: verde = ganho, vermelho = perdido, amarelo = atenção, azul = ação.
+Os tons "de texto" são versões escurecidas das cores da marca para atingir contraste WCAG AA.
+
+## Tipografia
+
+**Google Sans** — mesma família do letreiro do logo. Números com largura fixa para valores em R$.
+
+## Arquivos da marca (`public/brand/`)
+
+| Arquivo | Uso |
+|---|---|
+| `ocdt-logo-original.pdf` | Original enviado |
+| `ocdt-logo-vertical.svg` | Logo completo, fundo claro (tela de login) |
+| `ocdt-logo-vertical-negativo.svg` | Logo completo, fundo escuro (letreiro em branco) |
+| `ocdt-simbolo.svg` | Mascote + barras, sem letreiro (menu, ícone, favicon) |
+
+Assinatura visual: faixa com as 4 barras (`BrandBars`) no topo do menu e das páginas.
+
+## Como testar
 
 ```bash
-git clone https://github.com/teixeiraxavierandre-creator/CRM---admOCDT.git
-cd CRM---admOCDT
-git checkout claude/keen-cori-typo9b
 npm install
 npm run dev
 ```
 
-Abra http://localhost:3000 — você será levado para a página de identidade visual.
+Abra http://localhost:3000 (redireciona para `/design-system`).
 
-## Pontos em aberto
+## Capturas
 
-- Escolha da direção (A, B ou C) ou ajustes nela.
-- Se a OCDT já tem logo e cores oficiais, enviar os arquivos para substituir o símbolo provisório.
-- Modo escuro: não previsto nesta fase (pode entrar depois).
+`docs/identidade-visual/`: topo, prévia do app, cores, aplicações do logo e página completa.
+
+## Pontos de atenção
+
+- O símbolo é vertical (mais alto que largo); como favicon ele fica estreito na aba do navegador.
+  Se existir uma versão quadrada do mascote, ela pode substituir o favicon.
+- O letreiro cinza original (`#7B8288`) tem contraste baixo em fundo escuro; por isso existe a versão negativa.
+- Modo escuro: não previsto nesta fase.

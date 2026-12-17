@@ -1,71 +1,55 @@
 @import "tailwindcss";
 
 /*
- * Design tokens da OCDT.
- * Neutros e cores de status são fixos; a cor de marca muda conforme a direção
- * visual escolhida (data-theme). Após a aprovação, fica apenas a direção escolhida.
+ * Design tokens da OCDT — baseados no logo oficial "O Cara do Tráfego".
+ * Paleta da marca (extraída do arquivo vetorial do logo):
+ *   vermelho #DD4C43 · verde #30B365 · amarelo #EBB516 · azul #3E8CD2
+ *   grafite #252928 · cinza #7B8288 · tipografia Google Sans
+ * As 4 cores das barras do logo também são as cores de status do CRM:
+ *   verde = ganho, vermelho = perdido, amarelo = atenção, azul = ação/informação.
  */
 
-:root,
-[data-theme="turbo"] {
-  /* Marca — Laranja Turbo */
-  --brand: #ff5a1f;
-  --brand-hover: #f04a0e;
-  --brand-fg: #14110f; /* texto sobre a cor de marca */
-  --brand-soft: #fff1ea;
-  --brand-text: #c2410c; /* marca usada como texto sobre fundo claro (AA) */
-  --sidebar: #15171c;
-  --sidebar-elevated: #1e2128;
-  --sidebar-fg: #f4f5f7;
-  --sidebar-muted: #9aa0ad;
-}
-
-[data-theme="neon"] {
-  /* Marca — Lima Neon */
-  --brand: #c6f432;
-  --brand-hover: #b5e61f;
-  --brand-fg: #0f1405;
-  --brand-soft: #f5fde0;
-  --brand-text: #4d6b00;
-  --sidebar: #0c0f0a;
-  --sidebar-elevated: #171b14;
-  --sidebar-fg: #f3f6ee;
-  --sidebar-muted: #959d8c;
-}
-
-[data-theme="ultra"] {
-  /* Marca — Violeta Ultra */
-  --brand: #6d3bff;
-  --brand-hover: #5b28f0;
-  --brand-fg: #ffffff;
-  --brand-soft: #f1ecff;
-  --brand-text: #5a2be0;
-  --sidebar: #120f1f;
-  --sidebar-elevated: #1c182d;
-  --sidebar-fg: #f4f2fa;
-  --sidebar-muted: #9d97b3;
-}
-
 :root {
-  /* Neutros */
-  --background: #f5f6f8;
-  --surface: #ffffff;
-  --surface-muted: #eef0f3;
-  --border: #e2e5ea;
-  --border-strong: #cdd2da;
-  --foreground: #12151b;
-  --muted: #5c6370;
-  --subtle: #8a909b;
+  /* Paleta oficial (uso decorativo: logo, gráficos, faixa de 4 cores) */
+  --ocdt-red: #dd4c43;
+  --ocdt-green: #30b365;
+  --ocdt-yellow: #ebb516;
+  --ocdt-blue: #3e8cd2;
+  --ocdt-ink: #252928;
+  --ocdt-gray: #7b8288;
 
-  /* Status (significado fixo em todo o CRM) */
-  --success: #15803d;
-  --success-soft: #e8f6ed;
-  --danger: #c62828;
-  --danger-soft: #fdecec;
-  --warning: #a15c07;
-  --warning-soft: #fdf3e3;
-  --info: #1d5fd1;
-  --info-soft: #e9f0fd;
+  /* Cor de ação: azul da marca escurecido para contraste AA com texto branco */
+  --brand: #2f78bd;
+  --brand-hover: #2a6fb0;
+  --brand-fg: #ffffff;
+  --brand-soft: #eaf3fb;
+  --brand-text: #2468a8;
+
+  /* Menu lateral no grafite do logo */
+  --sidebar: #252928;
+  --sidebar-elevated: #31363a;
+  --sidebar-fg: #ffffff;
+  --sidebar-muted: #a3a9ae;
+
+  /* Neutros (cinza do letreiro como base) */
+  --background: #f5f6f7;
+  --surface: #ffffff;
+  --surface-muted: #eef0f1;
+  --border: #e1e4e6;
+  --border-strong: #cbd0d3;
+  --foreground: #252928;
+  --muted: #5a6168;
+  --subtle: #7b8288;
+
+  /* Status: cores das barras do logo, em tons legíveis para texto */
+  --success: #1a7d43;
+  --success-soft: #e6f6ec;
+  --danger: #c93a31;
+  --danger-soft: #fcebea;
+  --warning: #8f6a00;
+  --warning-soft: #fdf4d9;
+  --info: #2468a8;
+  --info-soft: #eaf3fb;
 }
 
 @theme inline {
@@ -98,7 +82,12 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
 
-  --font-sans: var(--font-jakarta);
+  --color-ocdt-red: var(--ocdt-red);
+  --color-ocdt-green: var(--ocdt-green);
+  --color-ocdt-yellow: var(--ocdt-yellow);
+  --color-ocdt-blue: var(--ocdt-blue);
+
+  --font-sans: var(--font-google-sans);
   --font-mono: var(--font-geist-mono);
 
   --radius-card: 14px;
@@ -109,8 +98,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-jakarta), system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
+  font-family: var(--font-google-sans), system-ui, sans-serif;
 }
 
 /* Números sempre alinhados (valores em R$, contagens, percentuais) */

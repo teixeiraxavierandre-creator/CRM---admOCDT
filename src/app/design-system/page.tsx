@@ -19,7 +19,7 @@ import {
   ArrowRightLeft,
   Settings,
 } from "lucide-react";
-import { Logo, LogoMark } from "@/components/brand/logo";
+import { BrandBars, Logo, LogoMark, LogoVertical } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,6 @@ import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { STAGE_COLORS } from "@/lib/stage-colors";
-import { ThemeSwitcher } from "./theme-switcher";
 
 export const metadata: Metadata = { title: "Identidade visual" };
 
@@ -95,17 +94,22 @@ const NAV = [
 
 export default function DesignSystemPage() {
   return (
-    <ThemeSwitcher>
+    <div className="min-h-screen bg-background">
+      <BrandBars className="h-1.5" />
       <main className="mx-auto max-w-6xl px-6 pb-24">
         {/* Cabeçalho */}
         <header className="flex flex-col gap-6 py-12 md:flex-row md:items-end md:justify-between">
-          <div>
-            <Logo />
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight md:text-5xl">Identidade visual</h1>
-            <p className="mt-3 max-w-xl text-[15px] text-muted">
-              Etapa 2 do CRM OCDT. Escolha a direção visual no topo da página: todas as telas e componentes abaixo
-              mudam juntos. Nomes, empresas e valores são <strong className="text-foreground">ilustrativos</strong>.
-            </p>
+          <div className="flex items-end gap-8">
+            <LogoVertical height={150} className="hidden sm:block" />
+            <div>
+              <Logo className="sm:hidden" />
+              <h1 className="mt-6 text-4xl font-bold tracking-tight md:text-5xl">Identidade visual</h1>
+              <p className="mt-3 max-w-xl text-[15px] text-muted">
+                Etapa 2 do CRM OCDT, aplicada sobre a marca oficial O Cara do Tráfego: cores das barras do logo,
+                grafite do mascote e a tipografia do letreiro. Nomes, empresas e valores são{" "}
+                <strong className="text-foreground">ilustrativos</strong>.
+              </p>
+            </div>
           </div>
           <Badge tone="outline">Dados ilustrativos · não são clientes reais</Badge>
         </header>
@@ -114,7 +118,8 @@ export default function DesignSystemPage() {
         <Section id="preview" title="Prévia do aplicativo" desc="Menu lateral escuro para foco, área de trabalho clara para leitura. Funil em Kanban como tela principal do vendedor.">
           <div className="overflow-hidden rounded-2xl border border-border shadow-[var(--shadow-raised)]">
             <div className="flex min-h-[560px]">
-              <aside className="hidden w-60 shrink-0 flex-col bg-sidebar p-4 md:flex">
+              <aside className="relative hidden w-60 shrink-0 flex-col bg-sidebar p-4 pt-5 md:flex">
+                <BrandBars className="absolute inset-x-0 top-0" />
                 <Logo inverted className="px-2 py-1" />
                 <nav className="mt-8 flex flex-col gap-1">
                   {NAV.map(({ icon: Icon, label, active }) => (
@@ -199,28 +204,37 @@ export default function DesignSystemPage() {
         </Section>
 
         {/* Cores */}
-        <Section id="cores" title="Cores" desc="A cor de marca é usada com moderação: ações principais, item ativo e destaques. Verde e vermelho são reservados para ganho e perda, para nunca haver dúvida no funil.">
-          <h3 className="mb-3 text-sm font-bold text-muted">Marca</h3>
+        <Section id="cores" title="Cores" desc="As 4 barras do logo ganham um significado fixo no CRM: verde é ganho, vermelho é perdido, amarelo é atenção e azul é ação. Assim a marca e o funil falam a mesma língua.">
+          <h3 className="mb-3 text-sm font-bold text-muted">Paleta oficial (do logo)</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <Swatch name="Vermelho OCDT" token="--ocdt-red" hex="#DD4C43" />
+            <Swatch name="Verde OCDT" token="--ocdt-green" hex="#30B365" />
+            <Swatch name="Amarelo OCDT" token="--ocdt-yellow" hex="#EBB516" />
+            <Swatch name="Azul OCDT" token="--ocdt-blue" hex="#3E8CD2" />
+            <Swatch name="Grafite OCDT" token="--ocdt-ink" hex="#252928" />
+            <Swatch name="Cinza OCDT" token="--ocdt-gray" hex="#7B8288" />
+          </div>
+          <h3 className="mt-8 mb-3 text-sm font-bold text-muted">Interface</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Swatch name="Marca" token="--brand" />
-            <Swatch name="Marca suave" token="--brand-soft" />
-            <Swatch name="Marca em texto" token="--brand-text" />
-            <Swatch name="Menu lateral" token="--sidebar" />
+            <Swatch name="Ação (botões, links)" token="--brand" hex="#2F78BD" />
+            <Swatch name="Ação suave" token="--brand-soft" hex="#EAF3FB" />
+            <Swatch name="Menu lateral" token="--sidebar" hex="#252928" />
+            <Swatch name="Item ativo do menu" token="--sidebar-elevated" hex="#31363A" />
           </div>
           <h3 className="mt-8 mb-3 text-sm font-bold text-muted">Neutros</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <Swatch name="Fundo" token="--background" hex="#F5F6F8" />
+            <Swatch name="Fundo" token="--background" hex="#F5F6F7" />
             <Swatch name="Superfície" token="--surface" hex="#FFFFFF" />
-            <Swatch name="Borda" token="--border" hex="#E2E5EA" />
-            <Swatch name="Texto secundário" token="--muted" hex="#5C6370" />
-            <Swatch name="Texto" token="--foreground" hex="#12151B" />
+            <Swatch name="Borda" token="--border" hex="#E1E4E6" />
+            <Swatch name="Texto secundário" token="--muted" hex="#5A6168" />
+            <Swatch name="Texto" token="--foreground" hex="#252928" />
           </div>
-          <h3 className="mt-8 mb-3 text-sm font-bold text-muted">Status (significado fixo)</h3>
+          <h3 className="mt-8 mb-3 text-sm font-bold text-muted">Status em texto (tons escurecidos para leitura)</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Swatch name="Ganho / sucesso" token="--success" hex="#15803D" />
-            <Swatch name="Perdido / erro" token="--danger" hex="#C62828" />
-            <Swatch name="Atenção / atraso" token="--warning" hex="#A15C07" />
-            <Swatch name="Informação" token="--info" hex="#1D5FD1" />
+            <Swatch name="Ganho / sucesso" token="--success" hex="#1A7D43" />
+            <Swatch name="Perdido / erro" token="--danger" hex="#C93A31" />
+            <Swatch name="Atenção / atraso" token="--warning" hex="#8F6A00" />
+            <Swatch name="Informação" token="--info" hex="#2468A8" />
           </div>
           <h3 className="mt-8 mb-3 text-sm font-bold text-muted">Etapas do funil (padrão sugerido)</h3>
           <div className="flex flex-wrap gap-2">
@@ -233,10 +247,10 @@ export default function DesignSystemPage() {
         </Section>
 
         {/* Tipografia */}
-        <Section id="tipografia" title="Tipografia" desc="Plus Jakarta Sans: moderna, geométrica e muito legível em telas densas. Números com largura fixa para valores e tabelas alinharem.">
+        <Section id="tipografia" title="Tipografia" desc="Google Sans, a mesma família do letreiro O Cara do Tráfego. Números com largura fixa para valores e tabelas alinharem.">
           <Card className="divide-y divide-border">
             {[
-              ["Display · 48/800", "text-5xl font-extrabold tracking-tight", "Vender mais, com método."],
+              ["Display · 48/700", "text-5xl font-bold tracking-tight", "Vender mais, com método."],
               ["Título 1 · 30/700", "text-3xl font-bold tracking-tight", "Dashboard da equipe"],
               ["Título 2 · 20/700", "text-xl font-bold tracking-tight", "Negociações em andamento"],
               ["Título 3 · 16/600", "text-base font-semibold", "Próximas atividades"],
@@ -375,16 +389,34 @@ export default function DesignSystemPage() {
         </Section>
 
         {/* Marca */}
-        <Section id="marca" title="Símbolo (provisório)" desc="Funil com seta de crescimento: o que a OCDT faz pelo cliente. Se a OCDT já tem logo oficial, ele substitui este símbolo mantendo as cores escolhidas.">
-          <div className="flex flex-wrap items-center gap-8">
-            <LogoMark className="size-16" />
-            <Logo />
-            <span className="rounded-xl bg-sidebar px-5 py-4">
-              <Logo inverted />
-            </span>
+        <Section id="marca" title="Aplicações do logo" desc="Logo oficial convertido do PDF vetorial para SVG (nítido em qualquer tamanho). Arquivos em public/brand/.">
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="flex flex-col items-center justify-center gap-3 p-8">
+              <LogoVertical height={170} />
+              <span className="text-xs text-muted">Vertical · fundo claro (login)</span>
+            </Card>
+            <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] bg-sidebar p-8">
+              <LogoVertical height={170} inverted />
+              <span className="text-xs text-sidebar-muted">Vertical · fundo escuro</span>
+            </div>
+            <div className="flex flex-col gap-4">
+              <Card className="flex items-center justify-center p-6">
+                <Logo />
+              </Card>
+              <div className="flex items-center justify-center rounded-[var(--radius-card)] bg-sidebar p-6">
+                <Logo inverted />
+              </div>
+              <Card className="flex items-center justify-center gap-6 p-6">
+                <LogoMark height={56} />
+                <LogoMark height={32} />
+                <span className="text-xs text-muted">Símbolo · ícone e favicon</span>
+              </Card>
+            </div>
           </div>
+          <h3 className="mt-8 mb-3 text-sm font-bold text-muted">Assinatura: faixa das 4 barras</h3>
+          <BrandBars className="h-2 overflow-hidden rounded-full" />
         </Section>
       </main>
-    </ThemeSwitcher>
+    </div>
   );
 }
