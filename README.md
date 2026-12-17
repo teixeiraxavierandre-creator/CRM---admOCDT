@@ -11,12 +11,13 @@ npm install
 npm run dev
 ```
 
-Acesse http://localhost:3000.
+Acesse http://localhost:3000 (abre o dashboard em modo demonstração).
 
 ## Documentação por etapa
 
 - [Etapa 1 — Planejamento](docs/ETAPA-01-PLANEJAMENTO.md)
-- [Etapa 2 — Identidade visual](docs/ETAPA-02-IDENTIDADE-VISUAL.md) — identidade oficial aplicada, aguardando aprovação
+- [Etapa 2 — Identidade visual](docs/ETAPA-02-IDENTIDADE-VISUAL.md) — aprovada
+- [Etapa 3 — Interface principal](docs/ETAPA-03-INTERFACE.md) — aguardando aprovação
 
 ## Scripts
 
