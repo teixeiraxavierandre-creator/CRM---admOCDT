@@ -2,7 +2,27 @@
 
 CRM próprio da OCDT (Next.js + TypeScript + Tailwind + Prisma + SQLite), desenvolvido por etapas.
 
-- Planejamento atual: [`docs/ETAPA-01-PLANEJAMENTO.md`](docs/ETAPA-01-PLANEJAMENTO.md)
-- Status: Etapa 1 concluída — aguardando aprovação para a Etapa 2.
+## Rodar localmente
 
-Instruções de instalação serão adicionadas quando o código da aplicação for criado (Etapa 3).
+Requisitos: Node.js 20+ e Git.
+
+```bash
+npm install
+npm run dev
+```
+
+Acesse http://localhost:3000.
+
+## Documentação por etapa
+
+- [Etapa 1 — Planejamento](docs/ETAPA-01-PLANEJAMENTO.md)
+- [Etapa 2 — Identidade visual](docs/ETAPA-02-IDENTIDADE-VISUAL.md) — aguardando aprovação
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run lint` | Verificação de código |
+| `npm run typecheck` | Verificação de tipos TypeScript |
