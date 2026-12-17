@@ -19,6 +19,7 @@ export const PERMISSIONS = {
   "dashboard.team": ["ADMIN", "GESTOR"],
   "user.manage": ["ADMIN"],
   "audit.view": ["ADMIN"],
+  "audit.export": ["ADMIN"],
   "settings.lists": ["ADMIN"], // motivos de perda, origens, serviços
   "settings.view": ["ADMIN", "VENDEDOR"],
 } as const satisfies Record<string, readonly Role[]>;

@@ -4,6 +4,7 @@ import { audit } from "../audit";
 import { normalizeEmail, revokeAllSessions } from "../auth/service";
 import { hashPassword, passwordProblems } from "../auth/password";
 import type { SessionUser } from "../auth/session-user";
+import { isPipelineUnused } from "../data/access";
 import { DEFAULT_STAGES } from "../defaults";
 import { DomainError } from "../errors";
 import { assertCan } from "../permissions/policy";
@@ -111,6 +112,11 @@ export async function updateUser(db: Db, actor: SessionUser, userId: string, raw
   return db.$transaction(async (tx) => {
     const user = await tx.user.update({ where: { id: userId }, data: next });
     if (input.role === "VENDEDOR") await ensurePipeline(tx, user.id);
+    // Deixou de ser vendedor: o funil vazio sai junto (gestor/admin não têm funil). Com histórico, fica guardado.
+    if (before.role === "VENDEDOR" && input.role !== "VENDEDOR" && (await isPipelineUnused(tx as never, user.id))) {
+      await tx.pipelineStage.deleteMany({ where: { pipeline: { ownerId: user.id } } });
+      await tx.pipeline.deleteMany({ where: { ownerId: user.id } });
+    }
     // Mudança de perfil: encerra as sessões para as novas permissões valerem imediatamente.
     if (changes.role) await revokeAllSessions(tx, user.id);
     await audit(tx, {

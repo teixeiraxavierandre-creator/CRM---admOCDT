@@ -135,7 +135,9 @@ export async function saveStages(db: Db, actor: Actor, ownerId: string, raw: Sta
     if (changes.length) {
       await audit(tx, {
         actorId: actor.id, action: "pipeline.updated", entityType: "Funil", entityId: pipeline.id,
-        summary: `Funil de ${pipeline.owner.name}: ${[...new Set(changes)].join("; ")}`, ip: req.ip, userAgent: req.userAgent,
+        summary: `Funil de ${pipeline.owner.name}: ${[...new Set(changes)].join("; ")}`,
+        diff: { etapas: { de: open.sort((a, b) => a.position - b.position).map((s) => s.name), para: input.map((s) => s.name) } },
+        ip: req.ip, userAgent: req.userAgent,
       });
     }
   });

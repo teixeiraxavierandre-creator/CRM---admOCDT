@@ -1,6 +1,6 @@
 # Etapa 10 — Dashboards por perfil
 
-Status: **aguardando aprovação**
+Status: **aprovada**
 
 ## O que foi feito
 

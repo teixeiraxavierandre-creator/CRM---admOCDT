@@ -20,7 +20,8 @@ const optText = (max: number) => z.string().trim().max(max, `Máximo de ${max} c
 export function parseMoneyToCents(raw: string | null | undefined): number {
   const s = (raw ?? "").replace(/[R$\s]/g, "");
   if (!s) return 0;
-  const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
+  // Formato brasileiro: "1.500,00" e "1.500" (ponto separa milhar). "1500.50" (ponto decimal) também é aceito.
+  const normalized = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, "") : s;
   const n = Number(normalized);
   if (!Number.isFinite(n) || n < 0) throw new DomainError("Valor inválido. Use o formato 1.500,00.", "value");
   if (n > 100_000_000) throw new DomainError("Valor acima do limite permitido.", "value");

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Restricted } from "@/components/app/server-guard";
+import { Denied } from "@/components/app/server-guard";
 import { TransfersView } from "@/components/views/transferencias";
 import { requireUser } from "@/server/auth/current";
 import { listTransfers } from "@/server/data/access";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Transferências" };
 
 async function Content() {
   const user = await requireUser();
-  if (!can(user, "transfer.view")) return <Restricted />;
+  if (!can(user, "transfer.view")) return <Denied area="Transferências" />;
   const list = await listTransfers(db, user);
   const rows = list.map((t) => ({
     id: t.id,

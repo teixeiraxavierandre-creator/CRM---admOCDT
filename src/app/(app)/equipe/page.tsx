@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Equipe" };
 
 export default function Page() {
   return (
-    <RequirePermission permission="team.view">
+    <RequirePermission permission="team.view" area="Equipe">
       <TeamView />
     </RequirePermission>
   );

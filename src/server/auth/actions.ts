@@ -6,6 +6,7 @@ import { db } from "../db";
 import { DomainError } from "../errors";
 import { getRequestInfo } from "../request";
 import { clearSessionCookie, getSessionToken, requireUser, setSessionCookie } from "./current";
+import { audit } from "../audit";
 import { authenticate, changeOwnPassword, revokeAllSessions, revokeSession } from "./service";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; message?: string; values?: Record<string, string>; data?: Record<string, string> };
@@ -44,6 +45,10 @@ export async function logoutAction() {
 export async function logoutOtherSessionsAction(): Promise<FormState> {
   const user = await requireUser();
   const count = await revokeAllSessions(db, user.id, user.sessionId);
+  if (count) {
+    const req = await getRequestInfo();
+    await audit(db, { actorId: user.id, action: "auth.sessions_revoked", entityType: "Sessão", summary: `${user.name} encerrou ${count} outra(s) sessão(ões)`, ip: req.ip, userAgent: req.userAgent });
+  }
   return { ok: true, message: count ? `${count} outra(s) sessão(ões) encerrada(s).` : "Não havia outras sessões abertas." };
 }
 

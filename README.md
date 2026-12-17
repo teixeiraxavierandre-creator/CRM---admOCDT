@@ -27,7 +27,8 @@ Contas de teste (`@teste.ocdt`, senha `TesteOCDT2026`) existem só para conferir
 - [Etapa 7 — Gestão de leads](docs/ETAPA-07-LEADS.md) — aprovada
 - [Etapa 8 — Funis Kanban](docs/ETAPA-08-KANBAN.md) — aprovada
 - [Etapa 9 — Transferência de leads](docs/ETAPA-09-TRANSFERENCIA.md) — aprovada
-- [Etapa 10 — Dashboards](docs/ETAPA-10-DASHBOARD.md) — aguardando aprovação
+- [Etapa 10 — Dashboards](docs/ETAPA-10-DASHBOARD.md) — aprovada
+- [Etapa 11 — Auditoria e segurança](docs/ETAPA-11-SEGURANCA.md) — aguardando aprovação
 
 ## Scripts
 
