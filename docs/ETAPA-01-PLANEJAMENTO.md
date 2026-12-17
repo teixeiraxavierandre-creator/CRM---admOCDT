@@ -68,10 +68,13 @@ Regras:
 User           id, name, email (único), passwordHash, role (ADMIN|GESTOR|VENDEDOR),
                jobTitle, managerId → User (gestor do vendedor), active, createdAt
 Session        id (hash do token), userId, expiresAt, ip, userAgent
-PipelineStage  id, name, order, type (OPEN|WON|LOST), color   ← etapas configuráveis
+Pipeline       id, ownerId → User (um funil por vendedor), name
+PipelineStage  id, pipelineId, name, order, type (OPEN|WON|LOST), color  ← cada vendedor personaliza
+StageTemplate  etapas-padrão copiadas para o funil de cada novo vendedor
+LossReason     id, name, active, order   ← lista padronizada, gerida pelo admin
 Lead           id, fullName, company, phone, whatsapp, email, segment, city, state,
                source, serviceInterest, valueCents, ownerId → User, stageId,
-               status (OPEN|WON|LOST), lostReason, lastInteractionAt, notes,
+               status (OPEN|WON|LOST), lossReasonId → LossReason, lossNote, lastInteractionAt, notes,
                createdById, createdAt, updatedAt, deletedAt (exclusão lógica)
 Activity       id, leadId, type (LIGAÇÃO|WHATSAPP|EMAIL|REUNIÃO|TAREFA), title,
                dueAt, doneAt, assigneeId → User, createdById
@@ -154,11 +157,21 @@ CRM---admOCDT/
 4. **Ambiente em nuvem x seu computador** — o desenvolvimento acontece aqui e é enviado ao GitHub;
    você roda localmente com `git pull` + `npm install` + `npm run dev`.
 
-## 8. Decisões pendentes (preciso da sua resposta)
+## 8. Decisões confirmadas (17/12/2026)
 
-1. Cada vendedor tem **um único gestor**, ou um vendedor pode estar sob mais de um gestor?
-2. O **vendedor pode excluir** leads próprios, ou só gestor/admin? (Sugestão: só admin, com exclusão lógica.)
-3. As **etapas do funil** são iguais para toda a empresa (sugestão) ou cada vendedor personaliza as suas?
-4. **Motivos de perda** padronizados (ex.: preço, sem resposta, concorrente, sem orçamento)? Sugestão: sim.
-5. Lista inicial de **origens de lead** (Meta Ads, Google Ads, Indicação, Orgânico, WhatsApp, Evento…) e
-   **serviços** da OCDT (Gestão de tráfego, Imersão em Tráfego Pago, Mentoria…)?
+| Tema | Decisão | Impacto técnico |
+|---|---|---|
+| Gestão | **Um gestor para todos os vendedores** | Todo vendedor fica vinculado ao gestor (`managerId`). O vínculo continua no banco, permitindo criar outras equipes no futuro sem refazer nada. |
+| Exclusão | **Só o Admin exclui leads** | Exclusão lógica (`deletedAt`), sempre auditada. Gestor e vendedor não têm a ação nem a rota no servidor. |
+| Funil | **Cada vendedor personaliza o próprio funil** | Um `Pipeline` por vendedor, criado a partir das 8 etapas-padrão. O vendedor pode renomear, reordenar, criar e remover etapas abertas. As etapas finais **Venda concluída** (ganho) e **Perdido** são obrigatórias e não podem ser removidas: é isso que mantém os dashboards consolidados comparáveis entre vendedores. Uma etapa com leads só pode ser removida depois que os leads forem movidos para outra. |
+| Perda | **Motivos padronizados** | Tabela `LossReason` gerida pelo Admin. Escolher um motivo é obrigatório ao marcar o lead como perdido; um comentário opcional complementa. Lista inicial: Preço, Sem resposta, Escolheu concorrente, Sem orçamento, Sem fit com o serviço, Adiou a decisão, Outro. |
+
+**Consequência na transferência (Etapa 9):** como os funis são diferentes entre vendedores, a etapa do lead
+precisa ser convertida. Regra proposta: o sistema sugere a etapa de mesmo nome no funil do novo vendedor
+(ou a primeira etapa aberta, se não houver uma com o mesmo nome) e o gestor confirma ou troca antes de transferir.
+A etapa de origem e a de destino ficam registradas no histórico.
+
+## 9. Decisão ainda pendente
+
+- Lista inicial de **origens de lead** e de **serviços** da OCDT. Isso não bloqueia a Etapa 2: se ficar sem
+  resposta, crio listas editáveis pelo Admin com valores sugeridos.
