@@ -30,3 +30,9 @@ export const DEFAULT_LOSS_REASONS = [
 /** Sugestões iniciais; o Admin pode editar (Etapa 7). */
 export const DEFAULT_SOURCES = ["Meta Ads", "Google Ads", "Indicação", "Orgânico", "WhatsApp", "Evento", "Site"];
 export const DEFAULT_SERVICES = ["Gestão de tráfego", "Imersão em Tráfego Pago", "Mentoria", "Consultoria", "Landing page"];
+
+/**
+ * Senha das contas de TESTE (todas com e-mail @teste.ocdt). Documentada em docs/ETAPA-05-LOGIN.md.
+ * Contas reais nunca usam esta senha: o administrador real é criado com npm run user:create-admin.
+ */
+export const TEST_PASSWORD = "TesteOCDT2026";

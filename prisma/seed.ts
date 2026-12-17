@@ -12,14 +12,13 @@
  */
 import "dotenv/config";
 import { createPrismaClient } from "../src/server/db/create-client";
-import { DEFAULT_LOSS_REASONS, DEFAULT_SERVICES, DEFAULT_SOURCES, DEFAULT_STAGES } from "../src/server/defaults";
+import { hashPassword } from "../src/server/auth/password";
+import { DEFAULT_LOSS_REASONS, DEFAULT_SERVICES, DEFAULT_SOURCES, DEFAULT_STAGES, TEST_PASSWORD } from "../src/server/defaults";
 import type { ActivityType, Role, TimelineType } from "../src/generated/prisma/client";
 import * as T from "../src/lib/demo/data";
 
 const db = createPrismaClient();
 
-/** Hash inválido de propósito: nenhuma conta de teste consegue fazer login até a Etapa 5 definir senhas. */
-const LOGIN_DISABLED = "!login-desativado-ate-etapa-5";
 
 async function seedLists() {
   const lists = [
@@ -47,6 +46,11 @@ const TIMELINE_MAP: Record<string, TimelineType> = {
 };
 
 async function seedTestData() {
+  const testHash = await hashPassword(TEST_PASSWORD);
+  // Bancos criados na Etapa 4 tinham contas de teste sem senha: define a senha de teste.
+  const fixed = await db.user.updateMany({ where: { isTestData: true, passwordHash: { startsWith: "!" } }, data: { passwordHash: testHash, mustChangePassword: false } });
+  if (fixed.count) console.log(`• Senha de teste definida para ${fixed.count} conta(s) de teste.`);
+
   if (await db.user.count({ where: { isTestData: true } })) {
     console.log("• Dados de teste já existem — nada a fazer (use npm run db:reset para recriar).");
     return;
@@ -61,7 +65,8 @@ async function seedTestData() {
         data: {
           name: u.name,
           email: u.email.toLowerCase(),
-          passwordHash: LOGIN_DISABLED,
+          passwordHash: testHash,
+          mustChangePassword: false,
           role: u.role as Role,
           jobTitle: u.jobTitle,
           active: u.active,

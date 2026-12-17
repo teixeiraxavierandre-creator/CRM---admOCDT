@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, UserCog } from "lucide-react";
 import { BrandBars, Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { NAV, navLabel } from "./nav";
-import { ROLE_LABEL, useDemoSession } from "./role-context";
-import { useComingSoon } from "@/components/ui/toast";
+import { ROLE_LABEL, useDemoSession, useSession } from "./role-context";
+import { logoutAction } from "@/server/auth/actions";
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -56,22 +56,22 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function SidebarUser() {
-  const { user, role } = useDemoSession();
-  const soon = useComingSoon();
+  const user = useSession();
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-sidebar-elevated p-3">
-      <Avatar name={user.name} size={34} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold text-sidebar-fg">{user.name}</p>
-        <p className="truncate text-[11px] text-sidebar-muted">{ROLE_LABEL[role]} · {user.jobTitle}</p>
-      </div>
-      <button
-        onClick={() => soon("Etapa 5", "A saída do sistema (logout)")}
-        aria-label="Sair"
-        className="rounded-md p-1.5 text-sidebar-muted hover:bg-sidebar hover:text-sidebar-fg"
-      >
-        <LogOut className="size-4" />
-      </button>
+    <div className="flex items-center gap-1 rounded-xl bg-sidebar-elevated p-2">
+      <Link href="/conta" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 hover:bg-sidebar" title="Minha conta">
+        <Avatar name={user.name} size={34} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] font-semibold text-sidebar-fg">{user.name}</span>
+          <span className="block truncate text-[11px] text-sidebar-muted">{ROLE_LABEL[user.role]}{user.jobTitle ? ` · ${user.jobTitle}` : ""}</span>
+        </span>
+        <UserCog className="size-4 shrink-0 text-sidebar-muted" aria-hidden />
+      </Link>
+      <form action={logoutAction}>
+        <button type="submit" aria-label="Sair" title="Sair" className="rounded-md p-1.5 text-sidebar-muted hover:bg-sidebar hover:text-sidebar-fg">
+          <LogOut className="size-4" />
+        </button>
+      </form>
     </div>
   );
 }

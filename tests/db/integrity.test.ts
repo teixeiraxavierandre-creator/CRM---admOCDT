@@ -48,9 +48,9 @@ describe("Etapa 4 — banco de dados local", () => {
     for (const { email } of emails) expect(email.endsWith("@teste.ocdt")).toBe(true);
   });
 
-  it("contas de teste não conseguem logar (hash inválido até a Etapa 5)", async () => {
+  it("senhas ficam guardadas só como hash Argon2id (nunca em texto)", async () => {
     const users = await db.user.findMany({ select: { passwordHash: true } });
-    for (const u of users) expect(u.passwordHash.startsWith("!")).toBe(true);
+    for (const u of users) expect(u.passwordHash.startsWith("$argon2id$")).toBe(true);
   });
 
   it("o banco recusa e-mail duplicado", async () => {

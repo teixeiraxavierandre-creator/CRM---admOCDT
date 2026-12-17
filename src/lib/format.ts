@@ -12,11 +12,11 @@ export function formatPercent(ratio: number) {
   return `${(ratio * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 }
 
-export function formatDate(iso: string) {
+export function formatDate(iso: string | Date) {
   return new Date(iso).toLocaleDateString("pt-BR", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export function formatDateTime(iso: string) {
+export function formatDateTime(iso: string | Date) {
   return new Date(iso).toLocaleString("pt-BR", {
     timeZone: TZ,
     day: "2-digit",
@@ -27,7 +27,7 @@ export function formatDateTime(iso: string) {
   });
 }
 
-export function formatTime(iso: string) {
+export function formatTime(iso: string | Date) {
   return new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 }
 
@@ -36,14 +36,14 @@ function dayKey(d: Date) {
 }
 
 /** Diferença em dias de calendário (fuso de Brasília). Negativo = passado. */
-export function dayDiff(iso: string, nowIso: string) {
+export function dayDiff(iso: string | Date, nowIso: string) {
   const a = new Date(dayKey(new Date(iso)));
   const b = new Date(dayKey(new Date(nowIso)));
   return Math.round((a.getTime() - b.getTime()) / 86_400_000);
 }
 
 /** "Hoje, 14:00" · "Amanhã, 10:00" · "Atrasada 2 dias" · "19/12" */
-export function formatDue(iso: string, nowIso: string) {
+export function formatDue(iso: string | Date, nowIso: string) {
   const diff = dayDiff(iso, nowIso);
   if (diff < 0) return { label: `Atrasada ${-diff} ${diff === -1 ? "dia" : "dias"}`, late: true };
   if (diff === 0) return { label: `Hoje, ${formatTime(iso)}`, late: new Date(iso) < new Date(nowIso) };
@@ -54,7 +54,7 @@ export function formatDue(iso: string, nowIso: string) {
   };
 }
 
-export function formatRelative(iso: string, nowIso: string) {
+export function formatRelative(iso: string | Date, nowIso: string) {
   const diff = dayDiff(iso, nowIso);
   if (diff === 0) return "hoje";
   if (diff === -1) return "ontem";
