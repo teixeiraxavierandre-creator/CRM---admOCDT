@@ -1,6 +1,6 @@
 # Etapa 7 — Gestão de leads
 
-Status: **aguardando aprovação**
+Status: **aprovada**
 
 ## O que mudou
 

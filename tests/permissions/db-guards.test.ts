@@ -29,7 +29,8 @@ describe("travas no banco de dados", () => {
 
   it("recusa mover lead para a etapa de outro vendedor, mesmo direto no banco", async () => {
     const [ana, bruno] = await Promise.all([user("ana@teste.ocdt"), user("bruno@teste.ocdt")]);
-    const lead = await db.lead.findFirstOrThrow({ where: { ownerId: ana.id } });
+    // Lead em andamento: assim a única regra violada é a do funil do dono.
+    const lead = await db.lead.findFirstOrThrow({ where: { ownerId: ana.id, status: "OPEN" } });
     await blocked(db.lead.update({ where: { id: lead.id }, data: { stageId: (await firstStage(bruno.id)).id } }), /funil do dono/);
     await blocked(db.lead.update({ where: { id: lead.id }, data: { ownerId: bruno.id } }), /funil do dono/);
   });

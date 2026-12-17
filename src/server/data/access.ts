@@ -105,6 +105,11 @@ export async function assertPipelineEditable(db: Db, actor: Actor, ownerId: stri
   return getPipeline(db, actor, ownerId);
 }
 
+/** Leads ativos numa etapa (usar só depois de assertPipelineEditable no funil da etapa). */
+export async function countLeadsInStage(db: Db, stageId: string) {
+  return db.lead.count({ where: { stageId, deletedAt: null } });
+}
+
 /* ── Transferências ── */
 
 export async function listTransfers(db: Db, actor: Actor) {

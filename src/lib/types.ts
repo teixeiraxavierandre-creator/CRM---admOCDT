@@ -60,3 +60,6 @@ export type LeadDetailData = {
 
 /** Nome de exibição do lead: empresa, ou a pessoa quando não houver empresa. */
 export const leadTitle = (l: Pick<LeadItem, "company" | "fullName">) => l.company || l.fullName;
+
+/** Paleta das etapas do funil (cores da marca + apoio). */
+export const STAGE_COLORS = ["#7b8288", "#3e8cd2", "#1e9fa8", "#8e5bd0", "#ebb516", "#e5833a", "#d6589c", "#2f78bd", "#5c9e3b", "#a0743c"] as const;

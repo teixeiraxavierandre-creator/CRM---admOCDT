@@ -24,6 +24,7 @@ import { leadTitle, type ActivityType, type LeadDetailData, type TimelineType } 
 import type { FormState } from "@/server/auth/actions";
 import { addNoteAction, createActivityAction, deleteLeadAction, toggleActivityAction } from "@/server/leads/actions";
 import { can } from "@/server/permissions/policy";
+import { useMoveLead } from "@/components/pipeline/use-move-lead";
 import { LeadForm } from "./lead-form";
 import { StageBadge } from "./stage-badge";
 
@@ -35,13 +36,17 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
   const toast = useToast();
   const router = useRouter();
   const [tab, setTab] = useState<"historico" | "atividades" | "notas">("historico");
-  const [modal, setModal] = useState<null | "edit" | "delete" | "activity">(null);
+  const [modal, setModal] = useState<null | "edit" | "delete" | "activity" | "reopen">(null);
+  const { move, pending: moving, dialog: moveDialog } = useMoveLead();
   const { lead, activities, notes, timeline, ownerName } = detail;
 
   const stage = stageById(lead.stageId);
   const openStages = stagesOf(lead.ownerId).filter((s) => s.type === "OPEN");
   const currentIdx = openStages.findIndex((s) => s.id === lead.stageId);
   const openActs = activities.filter((a) => !a.doneAt);
+  const ownerStages = stagesOf(lead.ownerId);
+  const wonStage = ownerStages.find((s) => s.type === "WON");
+  const lostStage = ownerStages.find((s) => s.type === "LOST");
   const actor = { id: session.id, role };
   const done = (message?: string) => {
     setModal(null);
@@ -101,11 +106,12 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
               {openStages.map((s, i) => (
                 <li key={s.id} className="flex-1">
                   <button
-                    onClick={() => soon("Etapa 8", "A mudança de etapa")}
-                    title={s.name}
+                    onClick={() => move(lead, s.id)}
+                    disabled={moving || i === currentIdx}
+                    title={i === currentIdx ? `${s.name} (etapa atual)` : `Mover para ${s.name}`}
                     aria-current={i === currentIdx ? "step" : undefined}
                     className={cn(
-                      "h-9 w-full truncate rounded-md px-2 text-xs font-semibold transition-colors",
+                      "h-9 w-full truncate rounded-md px-2 text-xs font-semibold transition-colors disabled:cursor-default",
                       i < currentIdx && "bg-brand-soft text-brand-text",
                       i === currentIdx && "bg-brand text-brand-fg",
                       i > currentIdx && "bg-surface-muted text-muted hover:bg-border",
@@ -117,14 +123,19 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
               ))}
             </ol>
             <div className="flex gap-2">
-              <Button variant="success" onClick={() => soon("Etapa 8", "Marcar como ganho")}><Trophy /> Ganho</Button>
-              <Button variant="danger" onClick={() => soon("Etapa 8", "Marcar como perdido")}><XCircle /> Perdido</Button>
+              <Button variant="success" disabled={moving || !wonStage} onClick={() => wonStage && move(lead, wonStage.id)}><Trophy /> Ganho</Button>
+              <Button variant="danger" disabled={moving || !lostStage} onClick={() => lostStage && move(lead, lostStage.id)}><XCircle /> Perdido</Button>
             </div>
           </div>
         ) : (
-          <div className={cn("mt-6 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold", lead.status === "WON" ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>
+          <div className={cn("mt-6 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold", lead.status === "WON" ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>
             {lead.status === "WON" ? <Trophy className="size-5" /> : <XCircle className="size-5" />}
-            {lead.status === "WON" ? "Venda concluída" : `Perdido · Motivo: ${lead.lossReason ?? "—"}`}
+            <span className="flex-1">
+              {lead.status === "WON" ? "Venda concluída" : `Perdido · Motivo: ${lead.lossReason ?? "—"}`}
+              {lead.closedAt && <span className="font-normal"> · {formatDate(lead.closedAt)}</span>}
+              {lead.status === "LOST" && lead.lossNote && <span className="block text-[13px] font-normal">{lead.lossNote}</span>}
+            </span>
+            <Button variant="secondary" size="sm" onClick={() => setModal("reopen")}>Reabrir negociação</Button>
           </div>
         )}
       </Card>
@@ -215,6 +226,17 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
         </Card>
       </div>
 
+      {moveDialog}
+      <Modal open={modal === "reopen"} onClose={() => setModal(null)} title="Reabrir negociação" description="O lead volta para uma etapa em andamento do funil." size="sm">
+        {modal === "reopen" && (
+          <ReopenForm
+            stages={openStages}
+            pending={moving}
+            onCancel={() => setModal(null)}
+            onConfirm={(stageId) => { setModal(null); move(lead, stageId); }}
+          />
+        )}
+      </Modal>
       <Modal open={modal === "edit"} onClose={() => setModal(null)} title="Editar lead" size="lg">
         {modal === "edit" && <LeadForm lead={lead} onCancel={() => setModal(null)} onSaved={(_, m) => done(m)} />}
       </Modal>
@@ -241,6 +263,23 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
         )}
       </Modal>
     </>
+  );
+}
+
+function ReopenForm({ stages, pending, onConfirm, onCancel }: { stages: { id: string; name: string }[]; pending: boolean; onConfirm: (id: string) => void; onCancel: () => void }) {
+  const [stageId, setStageId] = useState(stages[stages.length - 1]?.id ?? "");
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (stageId) onConfirm(stageId); }} className="flex flex-col gap-4">
+      <Field label="Voltar para a etapa" htmlFor="reopen-stage" required>
+        <Select id="reopen-stage" value={stageId} onChange={(e) => setStageId(e.target.value)}>
+          {stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </Select>
+      </Field>
+      <div className="-mx-6 mt-2 -mb-5 flex justify-end gap-2 border-t border-border bg-background/60 px-6 py-4">
+        <Button type="button" variant="secondary" onClick={onCancel}>Cancelar</Button>
+        <Button type="submit" disabled={pending || !stageId}>Reabrir</Button>
+      </div>
+    </form>
   );
 }
 
