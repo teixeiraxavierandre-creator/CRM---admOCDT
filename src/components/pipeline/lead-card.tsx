@@ -1,13 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import { CalendarClock, CalendarX2 } from "lucide-react";
+import { useApp } from "@/components/app/role-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { DEMO_TODAY, userById, type DemoActivity, type DemoLead } from "@/lib/demo/data";
 import { formatBRL, formatDue } from "@/lib/format";
+import { leadTitle, type ActivityItem, type LeadItem } from "@/lib/types";
 
-export function LeadCard({ lead, next, showOwner }: { lead: DemoLead; next?: DemoActivity; showOwner: boolean }) {
-  const due = next ? formatDue(next.dueAt, DEMO_TODAY) : null;
+export function LeadCard({ lead, next, showOwner }: { lead: LeadItem; next?: ActivityItem; showOwner: boolean }) {
+  const { ws, userName } = useApp();
+  const due = next ? formatDue(next.dueAt, ws.now) : null;
   return (
     <Link
       href={`/leads/${lead.id}`}
@@ -15,14 +19,14 @@ export function LeadCard({ lead, next, showOwner }: { lead: DemoLead; next?: Dem
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold group-hover:text-brand-text">{lead.company}</p>
-          <p className="truncate text-xs text-muted">{lead.fullName}</p>
+          <p className="truncate text-sm font-semibold group-hover:text-brand-text">{leadTitle(lead)}</p>
+          {lead.company && <p className="truncate text-xs text-muted">{lead.fullName}</p>}
         </div>
-        {showOwner && <Avatar name={userById(lead.ownerId)!.name} size={22} />}
+        {showOwner && <Avatar name={userName(lead.ownerId)} size={22} />}
       </div>
       <p className="num text-[15px] font-bold">{formatBRL(lead.valueCents)}</p>
       <div className="flex items-center justify-between gap-2">
-        <Badge tone="neutral" className="h-5 px-2 text-[11px]">{lead.source}</Badge>
+        {lead.source ? <Badge tone="neutral" className="h-5 px-2 text-[11px]">{lead.source}</Badge> : <span />}
         {lead.status === "LOST" ? (
           <span className="truncate text-[11px] font-medium text-danger">{lead.lossReason}</span>
         ) : lead.status === "WON" ? (

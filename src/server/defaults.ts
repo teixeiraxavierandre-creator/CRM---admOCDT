@@ -36,3 +36,6 @@ export const DEFAULT_SERVICES = ["Gestão de tráfego", "Imersão em Tráfego Pa
  * Contas reais nunca usam esta senha: o administrador real é criado com npm run user:create-admin.
  */
 export const TEST_PASSWORD = "TesteOCDT2026";
+
+/** Segmentos sugeridos no cadastro do lead (o campo aceita qualquer texto). */
+export const DEFAULT_SEGMENTS = ["Restaurantes", "Imobiliário", "Moda", "Eventos", "Educação", "Saúde", "Varejo", "Serviços", "Segurança", "Brindes", "Games", "Perfumaria"];

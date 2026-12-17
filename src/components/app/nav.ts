@@ -10,7 +10,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import type { Role } from "@/lib/demo/data";
+import type { Role } from "@/lib/types";
 import { can, type Permission } from "@/server/permissions/policy";
 
 export type NavItem = { href: string; label: string | Partial<Record<Role, string>> & { default: string }; icon: LucideIcon; permission: Permission };

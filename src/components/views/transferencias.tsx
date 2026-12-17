@@ -1,62 +1,67 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight, ArrowRightLeft } from "lucide-react";
-import { RoleGate } from "@/components/app/restricted";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { TRANSFERS, leadById, userById } from "@/lib/demo/data";
 import { formatDateTime } from "@/lib/format";
 
-export function TransfersView() {
+export type TransferRow = {
+  id: string; at: string; leadId: string; leadName: string; leadDeleted: boolean;
+  from: string; to: string; by: string; reason: string | null; activitiesReassigned: number;
+};
+
+/** Histórico de transferências (dados vindos do servidor, já no escopo de quem vê). */
+export function TransfersView({ rows }: { rows: TransferRow[] }) {
   return (
-    <RoleGate allow={["ADMIN", "GESTOR"]}>
+    <>
       <PageHeader
         title="Transferências"
         description="Histórico de leads transferidos entre vendedores. Para transferir, abra o lead e use o botão Transferir."
       />
       <Card className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-sm">
-          <thead>
-            <tr className="border-b border-border text-left text-xs font-semibold text-muted">
-              <th className="px-5 py-3">Data e hora</th>
-              <th className="px-4 py-3">Lead</th>
-              <th className="px-4 py-3">De → Para</th>
-              <th className="px-4 py-3">Realizada por</th>
-              <th className="px-5 py-3">Motivo</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {TRANSFERS.map((t) => {
-              const lead = leadById(t.leadId)!;
-              const from = userById(t.fromUserId)!;
-              const to = userById(t.toUserId)!;
-              const by = userById(t.byUserId)!;
-              return (
+        {rows.length === 0 ? (
+          <EmptyState icon={ArrowRightLeft} title="Nenhuma transferência registrada" description="Quando um lead mudar de vendedor, o registro aparece aqui com data, horário e responsável." />
+        ) : (
+          <table className="w-full min-w-[820px] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs font-semibold text-muted">
+                <th className="px-5 py-3">Data e hora</th>
+                <th className="px-4 py-3">Lead</th>
+                <th className="px-4 py-3">De → Para</th>
+                <th className="px-4 py-3">Realizada por</th>
+                <th className="px-5 py-3">Motivo</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {rows.map((t) => (
                 <tr key={t.id} className="hover:bg-surface-muted/60">
                   <td className="num px-5 py-3 text-muted">{formatDateTime(t.at)}</td>
                   <td className="px-4 py-3">
-                    <Link href={`/leads/${lead.id}`} className="font-semibold hover:text-brand-text">{lead.company}</Link>
+                    {t.leadDeleted ? (
+                      <span className="text-muted">{t.leadName} (excluído)</span>
+                    ) : (
+                      <Link href={`/leads/${t.leadId}`} className="font-semibold hover:text-brand-text">{t.leadName}</Link>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span className="flex items-center gap-2">
-                      <Avatar name={from.name} size={22} /> {from.name}
+                      <Avatar name={t.from} size={22} /> {t.from}
                       <ArrowRight className="size-4 text-subtle" />
-                      <Avatar name={to.name} size={22} /> <strong>{to.name}</strong>
+                      <Avatar name={t.to} size={22} /> <strong>{t.to}</strong>
                     </span>
                   </td>
-                  <td className="px-4 py-3">{by.name}</td>
-                  <td className="px-5 py-3 text-muted">{t.reason}</td>
+                  <td className="px-4 py-3">{t.by}</td>
+                  <td className="px-5 py-3 text-muted">{t.reason ?? "—"}</td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        )}
       </Card>
       <p className="mt-3 flex items-center gap-1.5 text-xs text-subtle">
         <ArrowRightLeft className="size-3.5" /> Cada transferência guarda gestor responsável, vendedor anterior, novo vendedor, data e horário.
       </p>
-    </RoleGate>
+    </>
   );
 }

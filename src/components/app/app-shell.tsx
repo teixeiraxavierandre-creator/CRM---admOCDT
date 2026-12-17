@@ -4,7 +4,8 @@ import { Suspense, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { ToastProvider } from "@/components/ui/toast";
 import { DemoBanner } from "./demo-banner";
-import { RoleProvider, type ClientSession } from "./role-context";
+import type { Workspace } from "@/lib/types";
+import { AppProvider, type ClientSession } from "./role-context";
 import { SidebarFrame, SidebarNav } from "./sidebar";
 import { Topbar } from "./topbar";
 
@@ -12,11 +13,11 @@ function NavFallback() {
   return <div className="flex flex-col gap-2 px-3">{Array.from({ length: 5 }, (_, i) => <span key={i} className="h-8 rounded-lg bg-sidebar-elevated/50" />)}</div>;
 }
 
-export function AppShell({ session, visibleSellerEmails, children }: { session: ClientSession; visibleSellerEmails: string[]; children: ReactNode }) {
+export function AppShell({ session, workspace, children }: { session: ClientSession; workspace: Workspace; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <RoleProvider session={session} visibleSellerEmails={visibleSellerEmails}>
+    <AppProvider session={session} workspace={workspace}>
       <ToastProvider>
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
           Pular para o conteúdo
@@ -47,6 +48,6 @@ export function AppShell({ session, visibleSellerEmails, children }: { session: 
           </div>
         </div>
       </ToastProvider>
-    </RoleProvider>
+    </AppProvider>
   );
 }

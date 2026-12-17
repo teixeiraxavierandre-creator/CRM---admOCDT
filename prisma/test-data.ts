@@ -1,7 +1,7 @@
 /*
- * ⚠️ DADOS DE TESTE — ETAPA 3
- * Este arquivo existe somente para visualizar a interface antes do banco de dados (Etapa 4).
- * Nenhuma pessoa, empresa ou valor aqui é real. Será removido quando as telas forem ligadas ao banco.
+ * ⚠️ DADOS DE TESTE — usados SOMENTE pelo seed (prisma/seed.ts).
+ * Nenhuma pessoa, empresa ou valor aqui é real. Tudo é gravado com isTestData = true
+ * e e-mails @teste.ocdt. As telas não importam este arquivo: leem apenas o banco.
  */
 
 export type Role = "ADMIN" | "GESTOR" | "VENDEDOR";

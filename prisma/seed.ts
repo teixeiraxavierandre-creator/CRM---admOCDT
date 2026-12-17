@@ -15,7 +15,7 @@ import { createPrismaClient } from "../src/server/db/create-client";
 import { hashPassword } from "../src/server/auth/password";
 import { DEFAULT_LOSS_REASONS, DEFAULT_SERVICES, DEFAULT_SOURCES, DEFAULT_STAGES, TEST_PASSWORD } from "../src/server/defaults";
 import type { ActivityType, Role, TimelineType } from "../src/generated/prisma/client";
-import * as T from "../src/lib/demo/data";
+import * as T from "./test-data";
 
 const db = createPrismaClient();
 

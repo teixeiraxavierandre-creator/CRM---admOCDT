@@ -8,7 +8,7 @@ import { getRequestInfo } from "../request";
 import { clearSessionCookie, getSessionToken, requireUser, setSessionCookie } from "./current";
 import { authenticate, changeOwnPassword, revokeAllSessions, revokeSession } from "./service";
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; message?: string; values?: Record<string, string> };
+export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; message?: string; values?: Record<string, string>; data?: Record<string, string> };
 
 /** Só aceita redirecionar para caminhos internos (evita "open redirect"). */
 function safeNext(next: unknown) {

@@ -71,7 +71,7 @@ export async function getLead(db: Db, actor: Actor, id: string) {
 
 /** Checagem leve usada por TODA escrita em lead (editar, mover, nota, atividade, transferir, excluir). */
 export async function assertLeadAccess(db: Db, actor: Actor, leadId: string) {
-  const lead = await db.lead.findFirst({ where: { AND: [{ id: leadId }, leadScope(actor)] }, select: { id: true, ownerId: true, stageId: true, status: true } });
+  const lead = await db.lead.findFirst({ where: { AND: [{ id: leadId }, leadScope(actor)] } });
   if (!lead) throw new NotFoundError("Lead não encontrado.");
   return lead;
 }
@@ -113,10 +113,31 @@ export async function listTransfers(db: Db, actor: Actor) {
     where: transferScope(actor),
     orderBy: { createdAt: "desc" },
     include: {
-      lead: { select: { id: true, fullName: true } },
+      lead: { select: { id: true, fullName: true, company: true, deletedAt: true } },
       fromUser: { select: { name: true } },
       toUser: { select: { name: true } },
       byUser: { select: { name: true } },
     },
+  });
+}
+
+/** Atividade dentro do escopo (via lead). NotFoundError caso contrário. */
+export async function assertActivityAccess(db: Db, actor: Actor, activityId: string) {
+  const activity = await db.activity.findFirst({
+    where: { AND: [{ id: activityId }, activityScope(actor)] },
+    include: { lead: { select: { id: true, ownerId: true } } },
+  });
+  if (!activity) throw new NotFoundError("Atividade não encontrada.");
+  return activity;
+}
+
+/* ── Auditoria (somente Admin) ── */
+
+export async function listAuditLogs(db: Db, actor: Actor, opts: { take?: number } = {}) {
+  assertCan(actor, "audit.view");
+  return db.auditLog.findMany({
+    orderBy: { createdAt: "desc" },
+    take: opts.take ?? 500,
+    include: { actor: { select: { id: true, name: true } } },
   });
 }

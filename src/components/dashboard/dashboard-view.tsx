@@ -12,7 +12,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useDemoSession } from "@/components/app/role-context";
+import { useApp } from "@/components/app/role-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -20,20 +20,20 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { ActivityIcon } from "@/components/activities/activity-icon";
-import { DEMO_TODAY, leadById, userById } from "@/lib/demo/data";
-import { byStage, needsAttention, openActivities, summarize, withoutContact } from "@/lib/demo/metrics";
+import { byStage, needsAttention, openActivities, summarize, withoutContact } from "@/lib/metrics";
+import { leadTitle } from "@/lib/types";
 import { formatBRL, formatDue, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { StageChart, TeamChart } from "./charts";
 
 export function DashboardView() {
-  const { role, user, scope } = useDemoSession();
-  const leads = scope.leads;
+  const { role, session, ws, sellers, leadById, userName } = useApp();
+  const user = session;
+  const leads = ws.leads;
   const s = summarize(leads);
-  const stages = byStage(leads);
-  const attention = needsAttention(leads);
-  const nextActs = openActivities(leads).slice(0, 6);
-  const sellers = scope.sellers;
+  const stages = byStage(leads, ws.stages);
+  const attention = needsAttention(leads, ws.activities, ws.now);
+  const nextActs = openActivities(leads, ws.activities).slice(0, 6);
   const team = sellers.map((u) => {
     const mine = leads.filter((l) => l.ownerId === u.id);
     const m = summarize(mine);
@@ -50,14 +50,14 @@ export function DashboardView() {
 
   return (
     <>
-      <PageHeader title={title} description={subtitle} actions={<Badge tone="outline">Período: dezembro/2026 (teste)</Badge>} />
+      <PageHeader title={title} description={subtitle} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {role === "GESTOR" ? (
           <>
             <KpiCard icon={Users} label="Leads da equipe" value={String(s.total)} hint={`${s.open} em andamento`} />
             <KpiCard icon={Trophy} label="Vendas concluídas" value={String(s.won)} hint={formatBRL(s.wonValue)} />
-            <KpiCard icon={PhoneOff} label="Leads sem contato" value={String(withoutContact(leads).length)} hint="ainda em “Novo lead”" />
+            <KpiCard icon={PhoneOff} label="Leads sem contato" value={String(withoutContact(leads, ws.stages).length)} hint="ainda em “Novo lead”" />
             <KpiCard icon={AlertTriangle} label="Precisam de acompanhamento" value={String(attention.length)} hint="oportunidades" />
           </>
         ) : (
@@ -102,10 +102,10 @@ export function DashboardView() {
                   <Link href={`/leads/${lead.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-surface-muted/60">
                     <span className={cn("size-2 shrink-0 rounded-full", severity === 2 ? "bg-ocdt-red" : "bg-ocdt-yellow")} aria-hidden />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{lead.company}</p>
+                      <p className="truncate text-sm font-semibold">{leadTitle(lead)}</p>
                       <p className="truncate text-xs text-muted">{reason}</p>
                     </div>
-                    {role !== "VENDEDOR" && <Avatar name={userById(lead.ownerId)!.name} size={24} />}
+                    {role !== "VENDEDOR" && <Avatar name={userName(lead.ownerId)} size={24} />}
                   </Link>
                 </li>
               ))}
@@ -170,17 +170,18 @@ export function DashboardView() {
         </div>
         <ul className="mt-3 divide-y divide-border">
           {nextActs.map((a) => {
-            const lead = leadById(a.leadId)!;
-            const due = formatDue(a.dueAt, DEMO_TODAY);
+            const lead = leadById(a.leadId);
+            if (!lead) return null;
+            const due = formatDue(a.dueAt, ws.now);
             return (
               <li key={a.id}>
                 <Link href={`/leads/${lead.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-surface-muted/60">
                   <ActivityIcon type={a.type} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{a.title}</p>
-                    <p className="truncate text-xs text-muted">{lead.company} · {lead.fullName}</p>
+                    <p className="truncate text-xs text-muted">{leadTitle(lead)}{lead.company ? ` · ${lead.fullName}` : ""}</p>
                   </div>
-                  {role !== "VENDEDOR" && <Avatar name={userById(a.assigneeId)!.name} size={24} />}
+                  {role !== "VENDEDOR" && <Avatar name={userName(a.assigneeId)} size={24} />}
                   <span className={cn("w-32 text-right text-xs font-semibold", due.late ? "text-danger" : "text-muted")}>{due.label}</span>
                 </Link>
               </li>

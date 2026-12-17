@@ -3,18 +3,16 @@
 import { Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { NewLeadDialog } from "@/components/app/new-lead-dialog";
-import { useDemoSession } from "@/components/app/role-context";
+import { useApp } from "@/components/app/role-context";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
-import { SOURCES, STAGES } from "@/lib/demo/data";
-import { openActivities, summarize } from "@/lib/demo/metrics";
+import { openActivities, stageColumns, summarize } from "@/lib/metrics";
 import { formatBRL } from "@/lib/format";
 import { LeadCard } from "./lead-card";
 
 export function PipelineBoard() {
-  const { role, user, scope } = useDemoSession();
-  const sellers = scope.sellers;
+  const { role, session: user, ws, sellers, stagesOf } = useApp();
   const [seller, setSeller] = useState<string>("all");
   const [q, setQ] = useState("");
   const [source, setSource] = useState("");
@@ -25,17 +23,18 @@ export function PipelineBoard() {
 
   const leads = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return scope.leads.filter(
+    return ws.leads.filter(
       (l) =>
         (effectiveSeller === "all" || l.ownerId === effectiveSeller) &&
-        (!source || l.source === source) &&
-        (!term || `${l.fullName} ${l.company} ${l.email} ${l.whatsapp}`.toLowerCase().includes(term)),
+        (!source || l.sourceId === source) &&
+        (!term || [l.fullName, l.company, l.email, l.whatsapp].filter(Boolean).join(" ").toLowerCase().includes(term)),
     );
-  }, [scope.leads, effectiveSeller, source, q]);
+  }, [ws.leads, effectiveSeller, source, q]);
 
-  const acts = openActivities(leads);
+  const acts = openActivities(leads, ws.activities);
   const stats = summarize(leads);
-  const stages = STAGES.filter((s) => showClosed || s.type === "OPEN");
+    // Cada vendedor tem o próprio funil; na visão "todos", etapas de mesmo nome viram uma coluna.
+  const stages = stageColumns(effectiveSeller === "all" ? ws.stages : stagesOf(effectiveSeller)).filter((s) => showClosed || s.type === "OPEN");
   const sellerName = sellers.find((s) => s.id === effectiveSeller)?.name;
 
   return (
@@ -69,7 +68,7 @@ export function PipelineBoard() {
         </div>
         <Select value={source} onChange={(e) => setSource(e.target.value)} className="w-44" aria-label="Origem">
           <option value="">Todas as origens</option>
-          {SOURCES.map((s) => <option key={s}>{s}</option>)}
+          {ws.sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </Select>
         <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-muted">
           <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} className="size-4 accent-[var(--brand)]" />
@@ -80,10 +79,10 @@ export function PipelineBoard() {
       <div className="-mx-4 overflow-x-auto px-4 pb-4 md:-mx-6 md:px-6">
         <div className="flex gap-4">
           {stages.map((stage) => {
-            const items = leads.filter((l) => l.stageId === stage.id);
+            const items = leads.filter((l) => stage.stageIds.has(l.stageId));
             const total = items.reduce((a, l) => a + l.valueCents, 0);
             return (
-              <section key={stage.id} aria-label={stage.name} className="flex w-72 shrink-0 flex-col rounded-2xl bg-surface-muted">
+              <section key={stage.key} aria-label={stage.name} className="flex w-72 shrink-0 flex-col rounded-2xl bg-surface-muted">
                 <header className="px-3.5 pt-3.5 pb-2">
                   <div className="flex items-center gap-2">
                     <span className="size-2.5 rounded-full" style={{ background: stage.color }} />

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Plus, Search, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { NewLeadDialog } from "@/components/app/new-lead-dialog";
-import { useDemoSession } from "@/components/app/role-context";
+import { useApp } from "@/components/app/role-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,18 +13,21 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Tabs } from "@/components/ui/tabs";
-import { DEMO_TODAY, SOURCES, userById, type LeadStatus } from "@/lib/demo/data";
+import { lastTouch } from "@/lib/metrics";
+import { leadTitle, type LeadItem, type LeadStatus } from "@/lib/types";
 import { formatBRL, formatDate, formatRelative } from "@/lib/format";
 import { StageBadge } from "./stage-badge";
 
-type SortKey = "company" | "valueCents" | "lastInteractionAt" | "createdAt";
+type SortKey = "title" | "valueCents" | "lastInteractionAt" | "createdAt";
+
+const sortValue = (l: LeadItem, k: SortKey): string | number =>
+  k === "title" ? leadTitle(l) : k === "valueCents" ? l.valueCents : k === "lastInteractionAt" ? lastTouch(l) : l.createdAt;
 const PAGE_SIZE = 10;
 
 export function LeadsTable() {
   const params = useSearchParams();
   const router = useRouter();
-  const { role, scope } = useDemoSession();
-  const sellers = scope.sellers;
+  const { role, ws, sellers, userName } = useApp();
 
   const [q, setQ] = useState(params.get("q") ?? "");
   const [status, setStatus] = useState<"ALL" | LeadStatus>("ALL");
@@ -34,20 +37,20 @@ export function LeadsTable() {
   const [page, setPage] = useState(1);
   const [newLead, setNewLead] = useState(false);
 
-  const base = scope.leads;
+  const base = ws.leads;
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return base
       .filter(
         (l) =>
           (status === "ALL" || l.status === status) &&
-          (!source || l.source === source) &&
+          (!source || l.sourceId === source) &&
           (!owner || l.ownerId === owner) &&
-          (!term || `${l.fullName} ${l.company} ${l.email} ${l.whatsapp} ${l.phone} ${l.city}`.toLowerCase().includes(term)),
+          (!term || [l.fullName, l.company, l.email, l.whatsapp, l.phone, l.city].filter(Boolean).join(" ").toLowerCase().includes(term)),
       )
       .sort((a, b) => {
-        const av = a[sort.key];
-        const bv = b[sort.key];
+        const av = sortValue(a, sort.key);
+        const bv = sortValue(b, sort.key);
         return (typeof av === "number" ? av - (bv as number) : String(av).localeCompare(String(bv), "pt-BR")) * sort.dir;
       });
   }, [base, q, status, source, owner, sort]);
@@ -108,7 +111,7 @@ export function LeadsTable() {
           </div>
           <Select value={source} onChange={(e) => { setSource(e.target.value); reset(); }} className="w-44" aria-label="Origem">
             <option value="">Todas as origens</option>
-            {SOURCES.map((s) => <option key={s}>{s}</option>)}
+            {ws.sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </Select>
           {role !== "VENDEDOR" && (
             <Select value={owner} onChange={(e) => { setOwner(e.target.value); reset(); }} className="w-52" aria-label="Responsável">
@@ -126,7 +129,7 @@ export function LeadsTable() {
             <table className="w-full min-w-[920px] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs font-semibold text-muted">
-                  {th("company", "Lead")}
+                  {th("title", "Lead")}
                   <th className="px-4 py-3">Etapa</th>
                   <th className="px-4 py-3">Origem</th>
                   {role !== "VENDEDOR" && <th className="px-4 py-3">Responsável</th>}
@@ -140,19 +143,22 @@ export function LeadsTable() {
                   <tr key={l.id} className="cursor-pointer hover:bg-surface-muted/60" onClick={() => router.push(`/leads/${l.id}`)}>
                     <td className="px-4 py-3">
                       <Link href={`/leads/${l.id}`} className="font-semibold hover:text-brand-text" onClick={(e) => e.stopPropagation()}>
-                        {l.company}
+                        {leadTitle(l)}
                       </Link>
-                      <p className="text-xs text-muted">{l.fullName} · {l.city}/{l.state}</p>
+                      <p className="text-xs text-muted">
+                        {[l.company ? l.fullName : null, l.city && `${l.city}${l.state ? `/${l.state}` : ""}`].filter(Boolean).join(" · ") || "—"}
+                        {l.isTestData && <span className="ml-1.5 rounded bg-warning-soft px-1 text-[10px] font-semibold text-warning">TESTE</span>}
+                      </p>
                     </td>
                     <td className="px-4 py-3"><StageBadge stageId={l.stageId} /></td>
-                    <td className="px-4 py-3 text-muted">{l.source}</td>
+                    <td className="px-4 py-3 text-muted">{l.source ?? "—"}</td>
                     {role !== "VENDEDOR" && (
                       <td className="px-4 py-3">
-                        <span className="flex items-center gap-2"><Avatar name={userById(l.ownerId)!.name} size={24} />{userById(l.ownerId)!.name}</span>
+                        <span className="flex items-center gap-2"><Avatar name={userName(l.ownerId)} size={24} />{userName(l.ownerId)}</span>
                       </td>
                     )}
                     <td className="num px-4 py-3 text-right font-semibold">{formatBRL(l.valueCents)}</td>
-                    <td className="px-4 py-3 text-muted">{formatRelative(l.lastInteractionAt, DEMO_TODAY)}</td>
+                    <td className="px-4 py-3 text-muted">{formatRelative(lastTouch(l), ws.now)}</td>
                     <td className="num px-4 py-3 text-muted">{formatDate(l.createdAt)}</td>
                   </tr>
                 ))}

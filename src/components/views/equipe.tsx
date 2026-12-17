@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { RoleGate } from "@/components/app/restricted";
-import { useDemoSession } from "@/components/app/role-context";
+import { useApp } from "@/components/app/role-context";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { DEMO_TODAY } from "@/lib/demo/data";
-import { needsAttention, openActivities, summarize } from "@/lib/demo/metrics";
+import { needsAttention, openActivities, summarize } from "@/lib/metrics";
 import { dayDiff, formatBRL, formatPercent, formatRelative } from "@/lib/format";
 
 export function TeamView() {
@@ -20,19 +19,18 @@ export function TeamView() {
 }
 
 function Team() {
-  const { scope } = useDemoSession();
-  const leads = scope.leads;
-  const sellers = scope.sellers;
+  const { ws, sellers } = useApp();
+  const leads = ws.leads;
 
   return (
     <>
-      <PageHeader title="Equipe" description="Resultado individual de cada vendedor (dados de teste)." />
+      <PageHeader title="Equipe" description="Resultado individual de cada vendedor." />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {sellers.map((s) => {
           const mine = leads.filter((l) => l.ownerId === s.id);
           const m = summarize(mine);
-          const late = openActivities(mine).filter((a) => dayDiff(a.dueAt, DEMO_TODAY) < 0).length;
-          const attention = needsAttention(mine).length;
+          const late = openActivities(mine, ws.activities).filter((a) => dayDiff(a.dueAt, ws.now) < 0).length;
+          const attention = needsAttention(mine, ws.activities, ws.now).length;
           return (
             <Card key={s.id} id={s.id} className="flex flex-col gap-4 p-5">
               <div className="flex items-center gap-3">
@@ -41,7 +39,7 @@ function Team() {
                   <p className="flex items-center gap-2 font-bold">
                     {s.name} {!s.active && <Badge tone="neutral" className="h-5 text-[10px]">Inativo</Badge>}
                   </p>
-                  <p className="text-xs text-muted">{s.jobTitle} · último acesso {formatRelative(s.lastLoginAt, DEMO_TODAY)}</p>
+                  <p className="text-xs text-muted">{s.jobTitle ?? "Vendedor"} · {s.lastLoginAt ? `último acesso ${formatRelative(s.lastLoginAt, ws.now)}` : "nunca acessou"}</p>
                 </div>
               </div>
               <dl className="num grid grid-cols-3 gap-3 text-center">

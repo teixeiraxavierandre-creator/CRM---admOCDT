@@ -1,5 +1,5 @@
 import { CalendarDays, CheckSquare, Mail, MessageCircle, Phone } from "lucide-react";
-import type { ActivityType } from "@/lib/demo/data";
+import type { ActivityType } from "@/lib/types";
 
 export const ACTIVITY_META: Record<ActivityType, { label: string; icon: typeof Phone; cls: string }> = {
   LIGACAO: { label: "Ligação", icon: Phone, cls: "bg-info-soft text-info" },

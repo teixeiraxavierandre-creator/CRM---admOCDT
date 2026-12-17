@@ -7,12 +7,12 @@ import { BrandBars, Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { NAV, navAllowed, navLabel } from "./nav";
-import { ROLE_LABEL, useDemoSession, useSession } from "./role-context";
+import { ROLE_LABEL, useApp, useSession } from "./role-context";
 import { logoutAction } from "@/server/auth/actions";
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { role } = useDemoSession();
+  const { role } = useApp();
 
   return (
     <nav aria-label="Menu principal" className="flex flex-col gap-5">
