@@ -39,12 +39,12 @@
   --border-strong: #cbd0d3;
   --foreground: #252928;
   --muted: #5a6168;
-  --subtle: #7b8288;
+  --subtle: #666c71; /* contraste ≥ 4,5:1 sobre os fundos claros */
 
   /* Status: cores das barras do logo, em tons legíveis para texto */
   --success: #1a7d43;
   --success-soft: #e6f6ec;
-  --danger: #c93a31;
+  --danger: #c33830;
   --danger-soft: #fcebea;
   --warning: #8f6a00;
   --warning-soft: #fdf4d9;

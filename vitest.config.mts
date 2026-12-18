@@ -14,5 +14,8 @@ export default defineConfig({
     env: { DATABASE_URL: "file:./prisma/test.db" },
     globalSetup: ["./tests/global-setup.ts"],
     fileParallelism: false,
+    // Os testes de ponta a ponta (e2e/) são do Playwright: npm run test:e2e.
+    include: ["tests/**/*.test.ts"],
+    coverage: { include: ["src/**"], reporter: ["text-summary", "html"] },
   },
 });

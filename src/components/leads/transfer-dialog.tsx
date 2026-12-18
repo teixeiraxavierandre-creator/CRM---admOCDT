@@ -12,6 +12,7 @@ import { suggestStage } from "@/lib/transfer";
 import { leadTitle, type LeadDetailData } from "@/lib/types";
 import type { FormState } from "@/server/auth/actions";
 import { transferLeadAction, transferLeadsAction } from "@/server/transfers/actions";
+import { submitKeepingValues } from "@/lib/submit-keeping-values";
 
 function ErrorBox({ state }: { state: FormState }) {
   const msg = state.error ?? (state.fieldErrors && !state.fieldErrors.toUserId && !state.fieldErrors.stageId && !state.fieldErrors.reason ? Object.values(state.fieldErrors)[0] : null);
@@ -61,7 +62,7 @@ function TransferForm({ detail, onDone }: { detail: LeadDetailData; onDone: () =
   if (!options.length) return <p className="text-sm text-muted">Não há outro vendedor ativo na sua equipe para receber este lead.</p>;
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="leadId" value={lead.id} />
       <ErrorBox state={state} />
       <Field label="Novo vendedor" htmlFor="tr-to" required error={fe.toUserId}>
@@ -128,7 +129,7 @@ function BulkForm({ leadIds, onDone, onCancel }: { leadIds: string[]; onDone: ()
   }, {});
   const fe = state.fieldErrors ?? {};
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-4" noValidate>
       {leadIds.map((id) => <input key={id} type="hidden" name="leadIds" value={id} />)}
       <ErrorBox state={state} />
       <Field label="Novo vendedor" htmlFor="btr-to" required error={fe.toUserId}>

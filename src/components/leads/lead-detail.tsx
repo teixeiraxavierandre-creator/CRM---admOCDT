@@ -28,6 +28,7 @@ import { useMoveLead } from "@/components/pipeline/use-move-lead";
 import { LeadForm } from "./lead-form";
 import { TransferDialog } from "./transfer-dialog";
 import { StageBadge } from "./stage-badge";
+import { submitKeepingValues } from "@/lib/submit-keeping-values";
 
 const digits = (s: string | null) => (s ?? "").replace(/\D/g, "");
 
@@ -102,9 +103,9 @@ export function LeadDetail({ detail }: { detail: LeadDetailData }) {
 
         {lead.status === "OPEN" ? (
           <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
-            <ol className="flex flex-1 gap-1" aria-label="Etapas do funil">
+            <ol className="grid min-w-0 grid-cols-2 gap-1 sm:flex sm:flex-1" aria-label="Etapas do funil">
               {openStages.map((s, i) => (
-                <li key={s.id} className="flex-1">
+                <li key={s.id} className="min-w-0 sm:flex-1">
                   <button
                     onClick={() => move(lead, s.id)}
                     disabled={moving || i === currentIdx}
@@ -362,7 +363,7 @@ export function ActivityForm({ leadId, leads, now, onDone, onCancel }: { leadId?
   const v = state.values;
   const tomorrow = new Date(new Date(now).getTime() + 86_400_000).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-4" noValidate>
       {leadId ? (
         <input type="hidden" name="leadId" value={leadId} />
       ) : (

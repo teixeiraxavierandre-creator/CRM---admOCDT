@@ -8,6 +8,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import type { FormState } from "@/server/auth/actions";
 import { saveLeadAction } from "@/server/leads/actions";
 import type { LeadItem } from "@/lib/types";
+import { submitKeepingValues } from "@/lib/submit-keeping-values";
 
 const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const centsToInput = (c: number) => (c ? (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
@@ -30,7 +31,7 @@ export function LeadForm({ lead, onSaved, onCancel }: { lead?: LeadItem; onSaved
     id && !list.some((o) => o.id === id) ? [...list, { id, name: `${name ?? "—"} (desativado)` }] : list;
 
   return (
-    <form action={action} noValidate>
+    <form onSubmit={submitKeepingValues(action)} noValidate>
       {lead && <input type="hidden" name="id" value={lead.id} />}
       {state.error && (
         <p role="alert" className="mb-4 flex gap-2 rounded-lg bg-danger-soft p-3 text-[13px] font-medium text-danger">

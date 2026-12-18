@@ -9,6 +9,7 @@ export default function LeadNotFound() {
     <Card>
       <EmptyState
         icon={SearchX}
+        asHeading
         title="Lead não encontrado"
         description="Este lead não existe ou não está disponível para o seu perfil."
         action={<Link href="/leads" className="text-sm font-semibold text-brand-text hover:underline">Voltar para leads</Link>}

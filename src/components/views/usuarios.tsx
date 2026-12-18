@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/toast";
 import { formatDateTime } from "@/lib/format";
 import type { FormState } from "@/server/auth/actions";
 import { resetPasswordAction, saveUserAction, setUserActiveAction } from "@/server/users/actions";
+import { submitKeepingValues } from "@/lib/submit-keeping-values";
 
 type Role = "ADMIN" | "GESTOR" | "VENDEDOR";
 export type UserRow = {
@@ -151,7 +152,7 @@ function UserForm({ user, managers, onDone, onCancel }: FormProps & { user?: Use
   const err = (k: string) => ({ "aria-invalid": !!fe[k] || undefined });
 
   return (
-    <form action={action} noValidate>
+    <form onSubmit={submitKeepingValues(action)} noValidate>
       {user && <input type="hidden" name="id" value={user.id} />}
       <FormError state={state} />
       <div className="mt-1 grid gap-4 sm:grid-cols-2">

@@ -6,7 +6,8 @@ function initials(name: string) {
 }
 
 /** Cor estável por nome, para reconhecer o vendedor de relance. */
-const palette = ["#3e8cd2", "#1e9fa8", "#8e5bd0", "#c2569b", "#b7791f", "#4f6bd8", "#0f766e", "#5a6168"];
+// Tons com contraste mínimo de 4,5:1 para o texto branco (WCAG AA).
+const palette = ["#3578b5", "#188188", "#8e5bd0", "#b45090", "#9f691b", "#4f6bd8", "#0f766e", "#5a6168"];
 function colorFor(name: string) {
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;

@@ -4,7 +4,7 @@ import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors,
   type Announcements, type DragEndEvent, type DragStartEvent, type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
-import { Plus, Search } from "lucide-react";
+import { GripVertical, Plus, Search } from "lucide-react";
 import { useMemo, useOptimistic, useRef, useState } from "react";
 import { NewLeadDialog } from "@/components/app/new-lead-dialog";
 import { useApp } from "@/components/app/role-context";
@@ -176,7 +176,7 @@ export function PipelineBoard() {
           )}
         </DragOverlay>
       </DndContext>
-      <p className="mt-2 text-xs text-subtle">Arraste os cartões entre as etapas (no celular, toque e segure). Pelo teclado: Tab até o cartão, espaço, setas ←/→ e Enter.</p>
+      <p className="mt-2 text-xs text-subtle">Arraste os cartões entre as etapas (no celular, toque e segure). Pelo teclado: Tab até a alça de mover (⋮⋮) do cartão, espaço, setas ←/→ e Enter.</p>
       {dialog}
       <NewLeadDialog open={newLead} onClose={() => setNewLead(false)} />
     </>
@@ -216,17 +216,26 @@ function BoardColumn({ col, items, acts, showOwner, accepts }: { col: Column; it
 }
 
 function DraggableCard({ lead, next, showOwner }: { lead: LeadItem; next?: ActivityItem; showOwner: boolean }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: lead.id });
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({ id: lead.id });
+  // Mouse/toque: arrasta pelo cartão inteiro. Teclado e leitor de tela: alça "Mover" própria
+  // (o cartão em si é um link para a ficha; um botão não pode conter um link).
+  const { onKeyDown, ...pointer } = (listeners ?? {}) as Record<string, (e: never) => void>;
+  const title = leadTitle(lead);
   return (
-    <div
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      aria-roledescription="cartão arrastável"
-      aria-label={`${leadTitle(lead)}, ${formatBRL(lead.valueCents)}`}
-      className={cn("touch-manipulation rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand", isDragging && "opacity-40")}
-    >
+    <div ref={setNodeRef} {...pointer} className={cn("relative touch-manipulation rounded-xl", isDragging && "opacity-40")}>
       <LeadCard lead={lead} next={next} showOwner={showOwner} />
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...attributes}
+        onKeyDown={onKeyDown}
+        aria-roledescription="alça para mover"
+        aria-label={`Mover ${title}`}
+        title="Mover (espaço para pegar, setas para escolher a etapa, espaço para soltar)"
+        className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-grab items-center justify-center rounded-md text-subtle outline-none hover:bg-surface-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand"
+      >
+        <GripVertical className="size-4" aria-hidden />
+      </button>
     </div>
   );
 }

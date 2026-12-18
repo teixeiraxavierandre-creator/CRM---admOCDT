@@ -1,6 +1,6 @@
 # Etapa 11 — Auditoria e segurança
 
-Status: **aguardando aprovação**
+Status: **aprovada**
 
 ## Ações registradas na auditoria (quem, quando, IP, navegador, antes → depois)
 

@@ -49,3 +49,9 @@ next-env.d.ts
 
 # cliente Prisma gerado (npm install / prisma generate recriam)
 /src/generated
+
+# Testes de ponta a ponta
+e2e/.auth/
+e2e-report/
+e2e-results/
+coverage/

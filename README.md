@@ -28,7 +28,8 @@ Contas de teste (`@teste.ocdt`, senha `TesteOCDT2026`) existem só para conferir
 - [Etapa 8 — Funis Kanban](docs/ETAPA-08-KANBAN.md) — aprovada
 - [Etapa 9 — Transferência de leads](docs/ETAPA-09-TRANSFERENCIA.md) — aprovada
 - [Etapa 10 — Dashboards](docs/ETAPA-10-DASHBOARD.md) — aprovada
-- [Etapa 11 — Auditoria e segurança](docs/ETAPA-11-SEGURANCA.md) — aguardando aprovação
+- [Etapa 11 — Auditoria e segurança](docs/ETAPA-11-SEGURANCA.md) — aprovada
+- [Etapa 12 — Testes completos](docs/ETAPA-12-TESTES.md) — aguardando aprovação
 
 ## Scripts
 
@@ -43,4 +44,8 @@ Contas de teste (`@teste.ocdt`, senha `TesteOCDT2026`) existem só para conferir
 | `npm run db:studio` | Visualizador do banco (http://localhost:5555) |
 | `npm run db:seed` | Carrega dados iniciais |
 | `npm run db:reset` | Apaga e recria o banco local |
-| `npm test` | Testes automáticos |
+| `npm test` | Testes automáticos (unitários e de integração, 141) |
+| `npm run test:e2e` | Build + testes de ponta a ponta no navegador (77) |
+| `npm run test:carga` | Teste de carga com milhares de leads de TESTE (banco separado) |
+| `npm run test:cobertura` | Testes unitários com relatório de cobertura |
+| `npm run test:tudo` | Lint + tipos + unitários + ponta a ponta |
